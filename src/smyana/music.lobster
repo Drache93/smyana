@@ -48,7 +48,7 @@ def score_warm_start():
     let tracks = []::string
     for([ "wary", "hiding", "beasts", "bandits", "ottomans", "chase" ]) k: tracks.push(gstr(gobj(score_cfg, "danger"), k, ""))
     for([ "death", "intro", "leaving", "menu" ]) k: tracks.push(gstr(gobj(score_cfg, "moments"), k, ""))
-    for(gint(score_cfg, "end_strokes", 0)) n: tracks.push("16_end_stroke_{n + 1}")
+    for(glist(score_cfg, "end_strokes")) v: tracks.push(as_str(v))
     tracks.push(gstr(gobj(score_cfg, "fire_night"), "track", ""))
     score_warm(tracks)
 
