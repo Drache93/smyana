@@ -1655,3 +1655,22 @@ Picture: `archive/images/2026-11-29/01-the-fire-laid-under-its-ring-then-sleep.p
 4 days". The pack's first row now reads "Food for 4 days", and the two lines the men say when it runs low say food.
 The opening line still says bread, which is what they set out with. D-217's rows for what was gathered and for meat
 stay under it.
+
+## D-219 (2026-11-29, Dominic's direction, Claude's build): the ring over the fire counts the evening and the night
+
+Dominic: "when they make a fire to rest, would be great to see a timer until they start sleeping, and then wake up".
+D-216's ring stays over a fire that burns with men at it. From four in the afternoon it goes round once from when
+the fire was laid till nine, when they sleep; through the night it goes round once more till five, when they wake,
+in the moon's pale blue. Seen in the game in the evening
+(`archive/images/2026-11-29/02-the-evening-ring-over-the-fire.png`); the night's ring is not yet seen.
+
+## D-220 (2026-11-29, Dominic): the game goes out as a browser build and a Mac download
+
+Dominic: "whats the best way to distribute? just via the browser build? unclear from the competition how expected to
+play", then "mac works for creel always, our main test. Could do mac + browser?"
+(`archive/notes/2026-11-29-dominic-how-to-distribute.md`). On itch.io the game is played in the browser, with the
+unsigned Mac zip as a download beside it. No Windows or Linux builds. This goes on from D-169 (the unsigned Mac zip) and D-184 (players run
+./play.sh): the source and `./play.sh` stay for anyone who wants them. A new workflow,
+`.github/workflows/web-build.yml`, builds the browser zip on GitHub on every merge to main as the run's artifact
+"Smyana-web", as `macos-build.yml` builds "Smyana-macos". It uses the Lobster fork at 3b1f968c (the commit Creel
+names plus the browser's fixes) and Emscripten 7.0.1.

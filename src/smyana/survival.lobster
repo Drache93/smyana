@@ -15,6 +15,7 @@ class Camp:
     lit:bool = false      // the fire burns
     lit_at:int = 0        // the tick the fire catches (it is being laid till then)
     laid_from:int = 0     // the tick the men began to lay it
+    lit_uh:int = 0        // the clock when they began (millionths of an hour since the run began)
     empty_since:int = -1  // the tick the last man walked off from it (-1: men in it)
     meal_day:int = -1     // the evening it last fed the men
     hut:bool = false      // made at a shepherds' hut: the fire on its hearth, inside (smyana/finds.lobster)
@@ -246,6 +247,7 @@ def camp_light(cp:Camp, ids:[int]):
             need -= n
     cp.lit = true
     cp.laid_from = tick
+    cp.lit_uh = clock_uh
     cp.lit_at = tick + gint(c, if need > 0: "lay_bare_s" else: "lay_s", 4) * TICK_HZ
 
 // The most open cell within four tiles of c (the most open ground within two tiles round it), the nearest of those.

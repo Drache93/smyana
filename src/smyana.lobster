@@ -3786,8 +3786,20 @@ def jobs_now() -> [float3]:
             let i = index_of(b.id)
             if b.uid == cc.uid and i >= 0 and u_moving[i] == 0 and dist2(u_x[i], u_y[i], cc.x, cc.y) <= reach * reach: part = max(part, float(b.work) / need_b)
         if part >= 0.0: out.push(float3 { float(cc.x), float(cc.y), clamp(part, 0.0, 1.0) })
-    for(sv_camps) cp:
+    // (and at a fire that burns, with men at it: the evening going by till they sleep, and then the night till they
+    // wake; the night's ring is the moon's colour, z from 2 to 3. Dominic, 2026-11-29: "would be great to see a timer
+    // until they start sleeping, and then wake up")
+    let falls = float(gint(gobj(route, "night"), "from", 21))
+    let ends = float(gint(gobj(route, "night"), "to", 5))
+    let h = hour_now()
+    for(sv_camps) cp, k:
         if cp.lit and tick < cp.lit_at and cp.lit_at > cp.laid_from: out.push(float3 { float(cp.x), float(cp.y), clamp(float(tick - cp.laid_from) / float(cp.lit_at - cp.laid_from), 0.0, 1.0) })
+        elif fire_burning(cp) and (exists(u_id) id, i: man_of(id) != nil and camp_of(i) == k):
+            if is_night(): out.push(float3 { float(cp.x), float(cp.y), 2.0 + clamp((if h >= falls: h - falls else: h + 24.0 - falls) / (ends + 24.0 - falls), 0.0, 1.0) })
+            elif h >= 16.0 and h < falls:
+                // (from when the fire was laid, or from four in the afternoon if it was laid before that)
+                let since_h = max(16.0, min(falls - 0.5, h - float(clock_uh - cp.lit_uh) / 1000000.0))
+                out.push(float3 { float(cp.x), float(cp.y), clamp((h - since_h) / (falls - since_h), 0.0, 1.0) })
     var at_it = 0
     var sx = 0.0
     var sy = 0.0
@@ -3818,8 +3830,9 @@ def draw_jobs():
         let p = to_screen(gp(j.x, j.y)) - float2 { 0.0, ws.y * 0.1 }
         for(24) k:
             let a0 = 15.0 * float(k) - 90.0
-            let on = float(k) < j.z * 24.0
-            gl.color(float4 { 0.97, 0.93, 0.8, if on: 0.95 else: 0.28 }):
+            let night = j.z >= 2.0
+            let on = float(k) < (if night: j.z - 2.0 else: j.z) * 24.0
+            gl.color(if night: float4 { 0.72, 0.8, 0.95, if on: 0.9 else: 0.25 } else: float4 { 0.97, 0.93, 0.8, if on: 0.95 else: 0.28 }):
                 gl.line(p + float2 { cos(a0), sin(a0) } * r, p + float2 { cos(a0 + 15.0), sin(a0 + 15.0) } * r, if on: 3.0 else: 1.5)
     for(jobs_closed) c:
         let u = (seen_s - c.z) / 0.9
