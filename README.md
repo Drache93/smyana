@@ -100,14 +100,14 @@ plan for the last days before the deadline is in [`docs/final-push.md`](docs/fin
 
 ## Engine
 
-Smyana runs on **Creel**, the engine we built for [Age of Anything](https://age-of-anything.com/).
-It keeps the same camera, and we're extending the engine alongside the game for what this game
+Smyana runs on **Creel**, the engine I built for [Age of Anything](https://age-of-anything.com/).
+It keeps the same camera, and the engine is extended alongside the game for what this game
 needs: giant trees, seasons and lighting moods. The engine changes are recorded in
 [`archive/engine/`](archive/engine/).
 
 ## The archive
 
-Every piece of work goes into [`archive/`](archive/) with pictures, so anyone (us included) can
+Every piece of work goes into [`archive/`](archive/) with pictures, so anyone (me included) can
 see how the game got to where it is and why. Start with [`archive/timeline.md`](archive/timeline.md).
 
 Most of the code, art and writing is made with AI. The direction, feel and mood come from

@@ -34,6 +34,31 @@ def score_load():
     score_wait = as_float(at(score_cfg, "first_wait_s"))
     volume_load()
 
+// Tracks read and decoded ahead of their first sound. A track is decoded whole when it is first played, a fifth
+// of a second and more with the picture stopped (Dominic, playing, 2026-11-29: "i was getting some lag spikes
+// sometimes ... Or weather, time, tree etc changes": a new track begins when the light turns, and a danger's loop the
+// moment the danger does). So that is done where the picture is stopped anyway: at the start, and behind each letter.
+def score_warm(tracks:[string]):
+    if not score_on: return
+    for(tracks) t: if t != "" and has(score_seconds, t): load_ogg("{SCORE_DIR}/{t}.ogg")
+
+// At the start: what can begin at any moment (the dangers, the strokes that end them, a death, the fire's song), the
+// menu's and the leaving's, and the first season's.
+def score_warm_start():
+    let tracks = []::string
+    for([ "wary", "hiding", "beasts", "bandits", "ottomans", "chase" ]) k: tracks.push(gstr(gobj(score_cfg, "danger"), k, ""))
+    for([ "death", "intro", "leaving", "menu" ]) k: tracks.push(gstr(gobj(score_cfg, "moments"), k, ""))
+    for(glist(score_cfg, "end_strokes")) v: tracks.push(as_str(v))
+    tracks.push(gstr(gobj(score_cfg, "fire_night"), "track", ""))
+    score_warm(tracks)
+
+// A season's calm tracks; in spring the homecoming's and the ending's too.
+def score_warm_season(season:string):
+    let tracks = []::string
+    for([ "dawn", "day", "dusk", "night" ]) k: tracks.push(gstr(gobj(gobj(score_cfg, "calm"), season), k, ""))
+    if season == "spring": for([ "homecoming", "ending" ]) k: tracks.push(gstr(gobj(score_cfg, "moments"), k, ""))
+    score_warm(tracks)
+
 // (each track's own trim on top, data/music.json "trim": the tracks were made a few dB apart, measured 2026-11-24)
 def score_volume() -> float:
     let trims = gobj(score_cfg, "trim")

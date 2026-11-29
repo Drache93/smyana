@@ -1716,3 +1716,15 @@ Dominic, playing. "clicking away from pack should close it": a left click off th
 nothing else. "clicking on 'the men' icon, should select them all for free, not just look at them": it does.
 "'esc' doesnt open menu to quit the game": Escape closes the pack if it is open, else it pauses, and the pause has
 two words to click, Resume and Quit (Resume only in the browser). Escape no longer lets the chosen men go. (Claude.)
+
+## D-226: the music is decoded ahead of its first sound (2026-11-29)
+
+Dominic, playing: "please do a general perf review, i was getting some lag spikes sometimes - maybe you testing while
+i was. Or weather, time, tree etc changes". (Claude's tests run in the cloud, not on his machine.) What Claude found
+by reading: Lobster's `play_music` reads a track's file and decodes all of it before its first sound, a fifth of a
+second and more with the picture stopped, and the score begins a new track whenever the light or the season turns, a
+fire is lit at night or a danger begins; the forest's beds (rain, wind, the stream) were read the same way at their
+first sound. Now they are decoded where the picture is stopped anyway: the dangers, the strokes, the death, the
+fire's song, the menu's and the beds at the start, and each season's calm tracks behind the letter into a place, with
+the next season's. Not measured on his machine: no sound device here. A `perf` argument logs every frame slower than
+40 ms and which part of it was slow, for hunting the rest.

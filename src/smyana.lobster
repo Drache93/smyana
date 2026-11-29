@@ -67,6 +67,7 @@ heard_on = (find(args) a: a == "heard") >= 0
 // 2026-11-12: "very fast playthroughs where we speed it up loads and shoot through everything really quickly")
 let fast = if arg_of("fast") != "": max(1.0, string_to_float(arg_of("fast"))) else: 1.0
 let debug_line = has_s(args, "debug")
+let perf_log = has_s(args, "perf")                                                // perf: a line for every slow frame and every slow piece of work, for hunting stalls
 let show_cover = has_s(args, "cover")                                             // cover: a mark on each tile, the more solid the better it hides a man (#9), for a look
 hour_force = if arg_of("hour") != "": string_to_float(arg_of("hour")) else: -1.0  // hour:16.5: this place at that hour, for a look
 year_force = if arg_of("year") != "": string_to_int(arg_of("year")) else: -1      // year:1300: this place at that point of the year (0 summer, 1000 autumn, 2000 winter, 3000 spring), for a look
@@ -612,6 +613,7 @@ def ground_turn() -> string, string, float:
     return "", "_autumn", float(leaves_down()) / 1000.0
 
 def ground_season_tick():
+    let perf0 = seconds_elapsed()
     let base, next, t = ground_turn()
     def atlas(name:string) -> resource<texture>?:
         return gl.load_texture("../data/ground/atlas" + (if not broadleaved(place_wood()): "_conifer" else: "") + name + ".png", texture_format_clamp | texture_format_nomipmap | texture_format_nearest_mag | texture_format_nearest_min)
@@ -632,6 +634,7 @@ def ground_season_tick():
         ground_stale = true
     // (and the carpet of leaves on a beech wood's floor thickens with it, painted again an eighth at a time)
     if carpet_step >= 0 and int(leaf_carpet() * 8.0 + 0.5) != carpet_step: build_litter()
+    if perf_log and seconds_elapsed() - perf0 > 0.004: print "perf: the season on the ground took {int((seconds_elapsed() - perf0) * 1000.0)} ms (atlases {base} {next}, carpet step {carpet_step})"
 
 // The view of a place just loaded: its ground and its trees in this season, the camera on the men.
 def view_enter(between):
@@ -3695,6 +3698,12 @@ def load_next():
     route_arrive(leave_edge)
     view_enter(): pass()
     view_load_s = seconds_elapsed() - t0
+    // (this season's music and the next's, decoded behind the letter: the season can turn in a place)
+    if script == "":
+        let seasons = [ "summer", "autumn", "winter", "spring" ]
+        let sn = max(0, find(seasons): _ == season_now())
+        score_warm_season(seasons[sn])
+        score_warm_season(seasons[(sn + 1) % 4])
     print "loaded {leg_id} in {view_load_s} s (the world {last_load_s} s, crowns baked {trees_bake_s} s), behind a letter of {gint(route, "letter_seconds", 20)} s"
 
 // ------------------------------------------------------------------ what a first-time player is told (D-144)
@@ -4689,6 +4698,11 @@ def ambience_tick(dt:float):
 
 score_load()
 score_on = music_arg != "off"
+// (the music and the forest's beds decoded now, not at their first sound in the middle of play)
+if script == "" and shot == "":
+    score_warm_start()
+    score_warm_season(season_now())
+    beds_warm()
 if music_arg != "" and music_arg != "off":
     // (music:bandits, music:homecoming, music:05_autumn_night)
     score_danger(music_arg)
@@ -4701,8 +4715,31 @@ def score_keys():
         if gl.button("{k + 1}") == 1: score_danger(kind)
     if gl.button("0") == 1: score_safe()
 
+// perf: a line for every frame slower than 40 ms, and which part of it was slow (for hunting the stalls a player feels)
+var perf_t0 = seconds_elapsed()
+var perf_sim = 0.0
+var perf_upd = 0.0
+var perf_prev = 0.0
+var perf_worst = ""
+var perf_worst_s = 0.0
+// The part of the update just done, by name: the slowest of them is named in the frame's line.
+def perf_mark(name:string):
+    if not perf_log: return
+    let now = seconds_elapsed()
+    if now - perf_prev > perf_worst_s:
+        perf_worst_s = now - perf_prev
+        perf_worst = name
+    perf_prev = now
 while gl.frame():
     if prebake: break
+    if perf_log:
+        let now = seconds_elapsed()
+        if now - perf_t0 > 0.04 and phase == "play": print "perf: {int((now - perf_t0) * 1000.0)} ms (sim {int(perf_sim * 1000.0)}, the rest of the update {int((perf_upd - perf_sim) * 1000.0)}, draw and swap {int((now - perf_t0 - perf_upd) * 1000.0)}; slowest {perf_worst} {int(perf_worst_s * 1000.0)}) {leg_id} {int(hour_now())}h {season_now()} tick {tick}"
+        perf_t0 = now
+        perf_prev = now
+        perf_worst_s = 0.0
+        perf_worst = ""
+        perf_sim = 0.0
     let dt = min(gl.delta_time(), 0.1)
     frame_no++
     seen_s += dt
@@ -4742,6 +4779,7 @@ while gl.frame():
             p_id = copy(u_id)
             p_x = copy(u_x)
             p_y = copy(u_y)
+            let sim0 = seconds_elapsed()
             march_tick()
             step()
             let fired = guns_after_step()
@@ -4786,6 +4824,7 @@ while gl.frame():
             if phase != "menu": tour_tick()
             clock_s += 0.05
             acc -= 0.05
+            perf_sim += seconds_elapsed() - sim0
             // (every man dead: the run ends where they fell, 2026-11-12: a playthrough found it running on forever)
             if phase == "play" and men_alive() == 0:
                 set_phase("end")
@@ -4796,7 +4835,9 @@ while gl.frame():
                 score_leave()
                 selected = []
         gunfire_tick(if paused: 0.0 else: dt, cam, float(gl.window_size().x) * 0.5 / zoom)
+        perf_mark("orders, camera and sim")
         mood_tick()
+        perf_mark("mood")
         // (the menu has its own track, a loop, which fades as the game is started: until 2026-11-23 it was never
         // played and the summer day's tune began over the title, the fourth agent playtest found)
         let menu_track = gstr(gobj(score_cfg, "moments"), "menu", "-")
@@ -4821,12 +4862,15 @@ while gl.frame():
                 score_wait = 9999.0
             score_tick(dt, season_now(), mood_now(), fires.length > 0)
         danger_tick()
+        perf_mark("music and danger")
         if phase == "leaving": beds_hush()
         if phase != "menu" or menu_alpha > 0.0: ambience_tick(dt)
         heard_tick()
+        perf_mark("ambience and heard")
         if not paused: howl_tick(dt)
         if debug_line: score_keys()
         ground_season_tick()
+        perf_mark("the ground in its season")
     if phase == "home":
         cam += (men_centre() - cam) * min(1.0, dt * 0.9)
         // (the women come down the lane to meet them, one after another, each as far as her own place among the men)
@@ -4905,6 +4949,7 @@ while gl.frame():
             if run_over(): score_moment("homecoming")
     // the cursor: an axe over a young tree the chosen men would fell, the pointer with an order's ring where they would
     // walk, else the pointer
+    perf_upd = seconds_elapsed() - perf_t0
     let ws = float(gl.window_size())
     let mp = mouse_px()
     let in_window = mp.x >= 0.0 and mp.y >= 0.0 and mp.x < ws.x and mp.y < ws.y

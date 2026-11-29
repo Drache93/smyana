@@ -1,7 +1,7 @@
 # Smyana: game design
 
-*Started 2026-11-10 (as "Shift: Game Design Doc"). This is the working design; it changes as we
-go, and the reasons for each change are in [`../archive/decisions.md`](../archive/decisions.md).
+*Started 2026-11-10 (as "Shift: Game Design Doc"). This is the working design; it changes as the work
+goes, and the reasons for each change are in [`../archive/decisions.md`](../archive/decisions.md).
 Anything marked **Proposal** is Claude's suggestion to fill a gap and isn't agreed yet.*
 
 ## Overview
