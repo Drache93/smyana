@@ -1622,3 +1622,29 @@ is the hardest place to read." A tall fir whose foot is at the picture's lower e
 bar up the whole picture. It now thins as its foot nears the edge, to a third where the foot is out of sight (D-193
 already thins a trunk a man stands behind). The trunks whose feet are in the picture are as they were: the wood is
 still a wood of tall trunks. Picture: `archive/images/2026-11-26/01-fir-trunks-rooted-below-the-picture-thinned.png`.
+
+## D-216 (2026-11-29, Dominic's direction, Claude's build): work in hand shows, and shows when it is done
+
+Dominic, playing: "There's just no progress. There's no way of knowing that it's actually working on it or when it's
+finished." (`archive/notes/2026-11-29-dominic-no-progress-when-doing-things.md`) Over each place the men are at
+work there is now a small pale ring, and an arc goes round it as the work goes on: a stand being gathered (by what
+is left of it), a carcass under the knife, a fire being laid (also at a hut, where no fire shows), the drain being
+studied. When the work is done the ring closes, widens and is gone, with the sound of a pack set down; taking from a
+cache does the same. It is the same pale ring as the way on's, and nothing else is added to the screen.
+Picture: `archive/images/2026-11-29/01-the-fire-laid-under-its-ring-then-sleep.png`.
+
+## D-217 (2026-11-29, Dominic's direction, Claude's build): five more of his notes from the same sitting
+
+- "anything pickable like strawberies, need to ensure not hidden by trees": tree crowns (and the tall firs' trunks)
+  thin over a stand, a cache or pile, and a carcass within a short walk of the men, as they do over the men.
+- "right click to walk, makes a weird noise ... maybe just remove": the men's grunt at an order is gone. It was not
+  from the old game; Claude made it on 2026-11-22 (D-155's sounds). He would like them to say things one day.
+- "people are on top of it ... not behind it, they're floating over" (dictated, garbled; Claude's reading): pickers
+  were all sent to one spot on the near side of a stand, on top of the fruit, because their spots were worked out in
+  radians with a cosine that takes degrees. They now stand in a row along its far side. If he meant something else
+  (the rings at the men's feet, say), this is not it.
+- "I split second, i see them all lie down to sleep. And then they get up and go make the fire, then they lie down
+  again": a man does not sleep while his camp's fire is being laid. Seen in the game at ten at night.
+- "i picked up strawberries twice, and my pack doesnt show them. just bread": the pack has a row for what was
+  gathered and a row for meat, in portions. The game keeps one number for food; what is fresh is taken to be eaten
+  first (gathered, then meat, then bread). Seen in the game: "5 portions gathered on the mountain".

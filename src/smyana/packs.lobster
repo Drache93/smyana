@@ -104,6 +104,7 @@ def packs_tick():
         elif dist2(u_x[i], u_y[i], f.pile.x, f.pile.y) > r * r: tick <= f.since + TICK_HZ or u_moving[i] == 1 or dist2(u_tx[i], u_ty[i], f.pile.x, f.pile.y) <= r * r
         else:
             if f.pile.kind != 0: find_taken = f.pile.kind
+            jobs_done.push(float2 { float(f.pile.x), float(f.pile.y) })
             let tf = min(f.pile.food, pack_room(m))
             m.food += tf
             f.pile.food -= tf

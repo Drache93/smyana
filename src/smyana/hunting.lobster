@@ -348,5 +348,6 @@ def hunt_tick():
     // (picked clean: it is gone from the ground)
     let gone = filter(carcasses) cc: cc.meat + cc.hides <= 0
     if gone.length:
+        for(gone) cc: jobs_done.push(float2 { float(cc.x), float(cc.y) })
         carcasses = filter(carcasses) cc: cc.meat + cc.hides > 0
         fallen = filter(fallen) f: (find(gone) cc: cc.uid == f.uid) < 0
