@@ -11,6 +11,7 @@ class Stand:
     kind:int  // its find (an index in forage_finds())
     left:int  // what is still there to gather
     called:bool = false
+    first:int = 0  // what was there when the men last began on it (for the ring that fills as they gather)
 
 class Forager:
     id:int     // the man
@@ -163,10 +164,15 @@ def forage_order(ids:[int], c:int) -> bool:
     var sent = 0
     for(near) id:
         if sent < most:
-            let a = float(sent) * 1.7 + 0.4
-            let x = sx + int(cos(a) * float(TILE) * 0.9)
-            let y = sy + int(sin(a) * float(TILE) * 0.6)
+            // (in a row along the far side of it, as the picture is seen, so what they pick lies in front of their
+            // feet and not under them. Till 2026-11-29 the spots were worked out in radians with a cosine that takes
+            // degrees, so every picker was sent to one spot on the near side, on top of the fruit. Dominic, playing:
+            // "people are on top of it ... not behind it, they're floating over")
+            let side = (sent % 2 * 2 - 1) * ((sent + 1) / 2)
+            let x = clamp(sx - TILE * 2 / 5 + side * TILE / 2, 0, W * TILE - 1)
+            let y = clamp(sy - TILE * 2 / 5 - side * TILE / 2, 0, H * TILE - 1)
             foragers.push(Forager { id, k, x, y, since: tick })
+            if sent == 0: stands[k].first = stands[k].left
             send_men([ id ], x, y)
             sent++
     return sent > 0
@@ -204,6 +210,7 @@ def forage_tick():
             if s.left <= 0 or pack_room(m) <= 0:
                 // (done: back to the others, if they are a way off; the third agent playtest's pickers stayed where
                 // the stand had been and the band was in pieces, 2026-11-22)
+                if f.work >= 0: jobs_done.push(float2 { float((s.cell % W) * TILE + TILE / 2), float((s.cell / W) * TILE + TILE / 2) })
                 forage_back(f.id)
                 false
             elif tick > f.since + TICK_HZ and dist2(u_tx[i], u_ty[i], f.x, f.y) > TILE * TILE: false

@@ -7,11 +7,14 @@
 
 let NEED_FULL = 100000  // a need is kept in thousandths of a point
 
+var jobs_done = []::float2  // where a job has just been finished (milli-tiles): the view closes its ring there
+
 class Camp:
     x:int  // its fire, sim units
     y:int
     lit:bool = false      // the fire burns
     lit_at:int = 0        // the tick the fire catches (it is being laid till then)
+    laid_from:int = 0     // the tick the men began to lay it
     empty_since:int = -1  // the tick the last man walked off from it (-1: men in it)
     meal_day:int = -1     // the evening it last fed the men
     hut:bool = false      // made at a shepherds' hut: the fire on its hearth, inside (smyana/finds.lobster)
@@ -242,6 +245,7 @@ def camp_light(cp:Camp, ids:[int]):
             u_carry[i] -= n
             need -= n
     cp.lit = true
+    cp.laid_from = tick
     cp.lit_at = tick + gint(c, if need > 0: "lay_bare_s" else: "lay_s", 4) * TICK_HZ
 
 // The most open cell within four tiles of c (the most open ground within two tiles round it), the nearest of those.
@@ -310,7 +314,11 @@ def survival_tick():
         // (asleep: in a camp, at night, standing still, nobody shooting, and not just hurt)
         let was_hp = sv_hp.get(m.uid, u_hp[i])
         sv_hp.set(m.uid, u_hp[i])
-        let sleeps = k >= 0 and night and u_moving[i] == 0 and u_task[i] != GATHER and u_task[i] != BUILD and tick >= woken_until and u_hp[i] >= was_hp and u_foe[i] == 0
+        // (and not while the camp's fire is still being laid: they lay down the moment the camp was ordered, got up to
+        // go to their places and lay the fire, and lay down again. Dominic, 2026-11-29: "I split second, i see them
+        // all lie down to sleep. And then they get up and go make the fire, then they lie down again.")
+        let laying = k >= 0 and sv_camps[k].lit and tick < sv_camps[k].lit_at
+        let sleeps = k >= 0 and night and not laying and u_moving[i] == 0 and u_task[i] != GATHER and u_task[i] != BUILD and tick >= woken_until and u_hp[i] >= was_hp and u_foe[i] == 0
         asleep.set(m.uid, if sleeps: 1 else: 0)
         // the meal: at the first camp of the evening, one portion each, hot at a lit fire; cold after midnight if the
         // fire has still not caught (with no wood carried it is slow to lay, and the night's hours run fast: a

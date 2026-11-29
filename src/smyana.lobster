@@ -1063,6 +1063,19 @@ def collect_men(alpha:float):
     // (and the camps' fires: crowns thin over them too. Dominic, 2026-11-24: "i dont see a fire when asking them to
     // make it - oh might be hidnig behind some trees")
     for(sv_camps) cp: if not cp.hut: eyes.push(gp(float(cp.x), float(cp.y)) - float2 { 0.0, 10.0 })
+    // (and whatever can be picked up, within a short walk of the men: a stand of fruit, a cache, a carcass. Dominic,
+    // 2026-11-29: "anything pickable like strawberies, need to ensure not hidden by trees")
+    let mc = men_centre()
+    for(stands) st:
+        if st.left > 0:
+            let p = gp(float((st.cell % W) * TILE + TILE / 2), float((st.cell / W) * TILE + TILE / 2))
+            if abs(p.x - mc.x) < 1100.0 and abs(p.y - mc.y) < 620.0: eyes.push(p - float2 { 0.0, 6.0 })
+    for(piles) pl:
+        let p = gp(float(pl.x), float(pl.y))
+        if abs(p.x - mc.x) < 1100.0 and abs(p.y - mc.y) < 620.0: eyes.push(p - float2 { 0.0, 6.0 })
+    for(carcasses) cc:
+        let p = gp(float(cc.x), float(cc.y))
+        if abs(p.x - mc.x) < 1100.0 and abs(p.y - mc.y) < 620.0: eyes.push(p - float2 { 0.0, 6.0 })
     add_lift = 0.0
 
 // How much of a giant's crown shows: it thins out over any man it would hide.
@@ -3748,9 +3761,74 @@ def men_mark() -> float2:
 var still_since = 0.0  // since when no man has been walking (seen_s)
 var season_said = ""
 var rain_heard = false  // the rain is hard enough to hush the birds
-var amb_ack_s = -100.0  // when a man last grunted at an order
 var off_trail_s = 0.0
 var off_trail_at = 0.0
+
+// The work in hand (Dominic, 2026-11-29: "There's no way of knowing that it's actually working on it or when it's
+// finished"): each place the men are at work, and how far on it is (x and y in milli-tiles, z from 0 to 1). A stand
+// being gathered, a carcass under the knife, a fire being laid, the drain being studied.
+def jobs_now() -> [float3]:
+    let out = []::float3
+    let need_g = max(1.0, as_float(at(forage_cfg(), "gather_s")) * float(TICK_HZ))
+    for(stands) st, k:
+        var part = -1.0
+        for(foragers) f:
+            let i = index_of(f.id)
+            if f.stand == k and i >= 0 and u_moving[i] == 0 and dist2(u_x[i], u_y[i], f.x, f.y) <= TILE * TILE * 2: part = max(part, float(f.work) / need_g)
+        if part >= 0.0 and st.left > 0:
+            let all = float(max(st.first, st.left))
+            out.push(float3 { float((st.cell % W) * TILE + TILE / 2), float((st.cell / W) * TILE + TILE / 2), clamp((all - float(st.left) + min(part, 1.0)) / all, 0.0, 1.0) })
+    let need_b = float(max(1, gint(hunt_cfg, "butcher_s", 12) * TICK_HZ))
+    let reach = gint(hunt_cfg, "reach_tiles", 3) * TILE
+    for(carcasses) cc:
+        var part = -1.0
+        for(butchers) b:
+            let i = index_of(b.id)
+            if b.uid == cc.uid and i >= 0 and u_moving[i] == 0 and dist2(u_x[i], u_y[i], cc.x, cc.y) <= reach * reach: part = max(part, float(b.work) / need_b)
+        if part >= 0.0: out.push(float3 { float(cc.x), float(cc.y), clamp(part, 0.0, 1.0) })
+    for(sv_camps) cp:
+        if cp.lit and tick < cp.lit_at and cp.lit_at > cp.laid_from: out.push(float3 { float(cp.x), float(cp.y), clamp(float(tick - cp.laid_from) / float(cp.lit_at - cp.laid_from), 0.0, 1.0) })
+    var at_it = 0
+    var sx = 0.0
+    var sy = 0.0
+    for(students) st:
+        let i = index_of(st.id)
+        if i >= 0 and u_moving[i] == 0 and at_drain(cell_of(u_x[i], u_y[i])):
+            at_it++
+            sx += float(u_x[i])
+            sy += float(u_y[i])
+    if at_it > 0 and not drain_learned(): out.push(float3 { sx / float(at_it), sy / float(at_it), clamp(float(drain_uh) / float(gint(drain_cfg(), "man_hours", 24) * 1000000), 0.0, 1.0) })
+    return out
+
+var jobs_closed = []::float3  // jobs just finished: x and y in milli-tiles, z when (seen_s)
+
+// The rings of the work in hand: a faint ring over the place, a pale arc that goes round it as the work goes on; and
+// when it is done the ring closes, widens and is gone, with the sound of a pack set down.
+def draw_jobs():
+    let ws = float(gl.window_size())
+    let r = ws.y * 0.017
+    for(jobs_done) j:
+        if not (exists(jobs_closed) c: seen_s - c.z < 1.5 and abs(c.x - j.x) + abs(c.y - j.y) < 3000.0):
+            jobs_closed.push(float3 { j.x, j.y, seen_s })
+            hear("pack_down", -7.0, 0.0)
+    jobs_done = []
+    jobs_closed = filter(jobs_closed) c: seen_s - c.z < 0.9
+    gl.set_shader("color")
+    for(jobs_now()) j:
+        let p = to_screen(gp(j.x, j.y)) - float2 { 0.0, ws.y * 0.1 }
+        for(24) k:
+            let a0 = 15.0 * float(k) - 90.0
+            let on = float(k) < j.z * 24.0
+            gl.color(float4 { 0.97, 0.93, 0.8, if on: 0.95 else: 0.28 }):
+                gl.line(p + float2 { cos(a0), sin(a0) } * r, p + float2 { cos(a0 + 15.0), sin(a0 + 15.0) } * r, if on: 3.0 else: 1.5)
+    for(jobs_closed) c:
+        let u = (seen_s - c.z) / 0.9
+        let p = to_screen(gp(c.x, c.y)) - float2 { 0.0, ws.y * 0.1 }
+        let rr = r * (1.0 + u * 0.9)
+        for(24) k:
+            let a0 = 15.0 * float(k)
+            gl.color(float4 { 1.0, 0.97, 0.86, 0.95 * (1.0 - u) }):
+                gl.line(p + float2 { cos(a0), sin(a0) } * rr, p + float2 { cos(a0 + 15.0), sin(a0 + 15.0) } * rr, 3.0)
 
 def way_on() -> float2, bool:
     let exits = gobj(leg_now(), "exits")
@@ -4210,6 +4288,23 @@ def draw_pack_thing(what:int, x:float, y:float, k:float):
         px(1.0, 3.0, 8.0, 3.0, wool)
         px(2.0, 6.0, 6.0, 1.0, float4 { 0.68, 0.64, 0.56, 1.0 })
         px(4.0, 4.0, 1.0, 1.0, float4 { 0.68, 0.64, 0.56, 1.0 })
+    elif what == 6:
+        // (wild fruit: a few red berries on their leaves)
+        let leaf = float4 { 0.4, 0.52, 0.24, 1.0 }
+        let berry = float4 { 0.78, 0.16, 0.14, 1.0 }
+        px(1.0, 4.0, 8.0, 3.0, leaf)
+        px(3.0, 3.0, 4.0, 5.0, leaf)
+        px(2.0, 2.0, 2.0, 2.0, berry)
+        px(6.0, 3.0, 2.0, 2.0, berry)
+        px(4.0, 5.0, 2.0, 2.0, berry)
+        px(2.0, 2.0, 1.0, 1.0, float4 { 0.95, 0.5, 0.45, 1.0 })
+    elif what == 7:
+        // (a joint of meat on its bone)
+        let flesh = float4 { 0.6, 0.24, 0.2, 1.0 }
+        px(2.0, 2.0, 5.0, 5.0, dark)
+        px(3.0, 3.0, 4.0, 3.0, flesh)
+        px(3.0, 3.0, 2.0, 1.0, float4 { 0.76, 0.4, 0.34, 1.0 })
+        px(6.0, 6.0, 3.0, 2.0, float4 { 0.9, 0.86, 0.76, 1.0 })
     else:
         // (an arch of dressed stone over dark water)
         let stone = float4 { 0.66, 0.64, 0.6, 1.0 }
@@ -4219,6 +4314,38 @@ def draw_pack_thing(what:int, x:float, y:float, k:float):
         px(3.0, 6.0, 4.0, 1.0, float4 { 0.3, 0.42, 0.5, 1.0 })
         px(1.0, 3.0, 2.0, 1.0, float4 { 0.5, 0.48, 0.45, 1.0 })
         px(7.0, 5.0, 2.0, 1.0, float4 { 0.5, 0.48, 0.45, 1.0 })
+
+// What of the food in the packs was gathered and what is meat, in portions (the rest is bread, and what a cache
+// gave). Dominic, 2026-11-29: "i picked up strawberries twice, and my pack doesnt show them. just bread". What is
+// fresh is eaten first: the fruit, then the meat, then the bread.
+var larder_fruit = 0
+var larder_meat = 0
+var larder_was = -1
+var larder_gathered_was = 0
+var larder_meat_was = 0
+
+def larder_tick():
+    var total = 0
+    for(piles) pl: if pl.kind == 0: total += pl.food
+    for(men) m: if m.alive: total += m.food
+    if food_gathered < larder_gathered_was or meat_taken < larder_meat_was or larder_was < 0:
+        larder_fruit = 0
+        larder_meat = 0
+        larder_was = total
+    let dg = max(0, food_gathered - larder_gathered_was)
+    let dm = max(0, meat_taken - larder_meat_was)
+    larder_gathered_was = food_gathered
+    larder_meat_was = meat_taken
+    larder_fruit += dg
+    larder_meat += dm
+    var eaten = max(0, larder_was + dg + dm - total)
+    let of_fruit = min(eaten, larder_fruit)
+    larder_fruit -= of_fruit
+    eaten -= of_fruit
+    larder_meat = max(0, larder_meat - eaten)
+    larder_fruit = min(larder_fruit, total)
+    larder_meat = min(larder_meat, total - larder_fruit)
+    larder_was = total
 
 // What is in the packs: for each row its picture and its words.
 def pack_rows() -> [int], [string]:
@@ -4232,7 +4359,13 @@ def pack_rows() -> [int], [string]:
             if knows_drain(m): knowers++
     let days = bread_days()
     let pics = [ 0 ]
-    let words = [ if food <= 0: "No bread left" elif days < 1: "Bread for less than a day" elif days == 1: "Bread for a day" else: "Bread for {days} days" ]
+    let words = [ if food <= 0: "No food left" elif days < 1: "Food for less than a day" elif days == 1: "Food for a day" else: "Food for {days} days" ]
+    if larder_fruit > 0:
+        pics.push(6)
+        words.push(if larder_fruit == 1: "One portion gathered on the mountain" else: "{larder_fruit} portions gathered on the mountain")
+    if larder_meat > 0:
+        pics.push(7)
+        words.push(if larder_meat == 1: "One portion of meat" else: "{larder_meat} portions of meat")
     let kinds = glist(gobj(survival_cfg, "wares"), "kinds")
     // (every kind of goods has its place in the bag, empty or not: what there is to bring home is the answer to
     // "what am I collecting"; an empty place is drawn faint, its picture -(kind) - 1)
@@ -4342,6 +4475,9 @@ def draw_guide(dt:float):
         gl.set_font_size(int(ws.y / 40.0))
         let w = float(gl.text_size(tip).x)
         shaded_text(tip, float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.9 }, clamp(min(seen_s - (tip_until - 12.0), tip_until - seen_s), 0.0, 1.0) * 0.85)
+    if phase == "play":
+        larder_tick()
+        draw_jobs()
     if seen_s < way_until:
         // (the way on: a pale ring at the gate out, or at the screen's edge toward it, and two words)
         let g, has_gate = way_on()
@@ -4478,10 +4614,8 @@ def ambience_tick(dt:float):
         // (a fire catching, a pile of packs set down, an order given: each once as it happens)
         if fires.length > amb_fires: hear("fire_light", 0.0, 0.0)
         if piles.length > amb_piles: hear("pack_down", 0.0, 0.0)
-        // (not at every order: "I heard it about sixty times", the sixth first-time play, 2026-11-24)
-        if mark_t != amb_mark and chosen_men().length > 0 and seen_s - amb_ack_s > 8.0:
-            hear("ack", 0.0, 0.0)
-            amb_ack_s = seen_s
+        // (no grunt at an order any more. Dominic, 2026-11-29: "right click to walk, makes a weird noise ... Is that
+        // supposed to be a person? maybe just remove")
     amb_fires = fires.length
     amb_piles = piles.length
     amb_mark = mark_t
