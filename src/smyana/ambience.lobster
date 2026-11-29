@@ -40,6 +40,9 @@ var call_wait = 20.0  // seconds till the next call
 
 def forest_cfg() -> JV: return gobj(lib_data("audio.json"), "forest")
 
+// Every bed read ahead of its first sound: the rain's was read as the rain began, with the picture stopped for it.
+def beds_warm(): for(beds) b: load_ogg(audio_file("sfx/amb_{b.name}_1.wav"))
+
 // How loud a bed should be now (0..1), before its own level in the data.
 def bed_want(k:int, v:float):
     beds[k].want = clamp(v, 0.0, 1.0)
