@@ -2364,8 +2364,12 @@ def march_off(ids:[int]):
 // visual"): no words, but a man's name when the mouse is on him; everything else is said by the cursor, a picture of
 // what a right-click on it would have the chosen men do (smyana/cursors.lobster).
 
-// Whether a bridge here is down (felling is for mending one, and nothing else).
-def bridge_down() -> bool: return (find(br_up) up: up == 0) >= 0
+// The broken bridge a cell is part of, or -1.
+def broken_bridge_at(mc:int) -> int:
+    var broken = -1
+    for(br_cells) cells, k:
+        if br_up[k] == 0 and (find(cells): _ == mc) >= 0: broken = k
+    return broken
 
 // The old tree whose foot the mouse is on (a place to hide the packs), or -1. Its own tile only, within a third of a
 // tile of its middle: with the tiles beside it counted too, most right clicks in a wood were on "a tree", and the
@@ -2395,7 +2399,8 @@ def hover_cursor() -> int:
     if patch_under(mm) >= 0: return CURSOR_GATHER
     let yt = young_tree_at(mm)
     if yt >= 0 and terrain[yt] == str_index(tr_names, "rubble"): return CURSOR_DIG
-    if yt >= 0 and bridge_down(): return CURSOR_FELL
+    // (the axe is for a broken bridge, to mend it: no tree is felled now, D-221)
+    if broken_bridge_at(mc) >= 0: return CURSOR_FELL
     return CURSOR_GO
 
 // The men speak (Dominic, 2026-11-13: "i love your men saying \"i cant feel my hands\""): a short line over a man's
@@ -2558,6 +2563,7 @@ def unit_at_screen(m:float2) -> int:
             best = i
     return best
 
+var esc_used = false  // Escape closed the packs this frame
 var drag_from = float2_0
 var dragging = false
 var last_click = -10.0
@@ -2569,6 +2575,14 @@ def select_tick():
         if sg >= 0:
             sign_order(sg)
             return
+        // (the packs open: a click away from the pack closes it, and is only that. Dominic, playing, 2026-11-29:
+        // "clicking away from pack should close it")
+        if pack_open:
+            let ws = float(gl.window_size())
+            let k = floor(sign_px() * 1.5)
+            if m.x < ws.y * 0.05 or m.y < ws.y * 0.2 or m.x > ws.y * 0.05 + 240.0 * k or m.y > ws.y * 0.2 + 150.0 * k:
+                pack_open = false
+                return
     if gl.button("mouse1") == 1:
         drag_from = m
         dragging = true
@@ -2588,10 +2602,10 @@ def select_tick():
             // (a click on empty ground keeps the men chosen, Escape lets them go: a click that missed a sign, or
             // one on the mark that finds the men, left the fifth agent playtest with nobody chosen, 2026-11-23)
             last_click = seen_s
-    // (Escape closes the packs first, then lets the men go)
-    if gl.button("escape") == 1:
-        if pack_open: pack_open = false
-        else: selected = []
+    // (Escape closes the packs; with them shut it is the pause, in the main loop)
+    if gl.button("escape") == 1 and pack_open:
+        pack_open = false
+        esc_used = true
 
 // The young tree the mouse is on: its cell, or the one its picture stands on (a tree is drawn up from its foot). Or
 // the heap of a landslide's debris the mouse is on (#20): the men dig that away as they fell a tree.
@@ -2776,17 +2790,14 @@ def order_tick():
         mark_t = seen_s
         return
     let tree = young_tree_at(mm)
-    // (a broken bridge under the mouse: mend it, if the chosen men carry the wood for it)
+    // (a broken bridge under the mouse: mend it)
     let mc = clamp(int(mm.y / 1000.0), 0, H - 1) * W + clamp(int(mm.x / 1000.0), 0, W - 1)
-    var broken = -1
-    for(br_cells) cells, k:
-        let under = find(cells): _ == mc
-        if br_up[k] == 0 and under >= 0: broken = k
+    let broken = broken_bridge_at(mc)
     if broken >= 0:
         if mend_bridge(ids, broken): mark_at = gp(mm.x, mm.y)
-    elif tree >= 0 and (terrain[tree] == str_index(tr_names, "rubble") or bridge_down()):
-        // (fallen rock dug away; a young tree felled only for the timber to mend a bridge, Dominic 2026-11-13: "Im
-        // not sure yet actually how or why we would cut trees")
+    elif tree >= 0 and terrain[tree] == str_index(tr_names, "rubble"):
+        // (fallen rock dug away. No tree is felled: Dominic 2026-11-13, "Im not sure yet actually how or why we would
+        // cut trees", and 2026-11-29, "i thought we were getting rid of cutting wood", D-221)
         issue_cmd(0, CMD_GATHER, ids, tree, 0, 0, 0)
         mark_at = gp(float((tree % W) * 1000 + 500), float((tree / W) * 1000 + 500))
     else:
@@ -3634,6 +3645,7 @@ var letter_loaded = false
 var walk_line = ""  // under the letter: the hours of the walk and when the men come in
 var acc = 0.0
 var paused = false
+var pause_hover = -1  // which of the two words under "Paused" the mouse is on: 0 Resume, 1 Quit
 var frame_no = 0
 var shot_taken = false
 
@@ -3658,7 +3670,7 @@ def heard_tick():
         heard_line("heard", if score_track != "": "music begins: {score_track} ({score_kind})" else: "the music ends, and the wood is left quiet")
     if cursor_now != heard_cursor and phase == "play":
         heard_cursor = cursor_now
-        let pictures = [ "an arrow", "an arrow with a ring (a right click sends the men here)", "an axe (fell it)", "a basket (a right click gathers this)", "a hand (pick these up)", "a knife (butcher it)", "a sight (shoot it)", "a flame (camp here)", "a book (study this)", "a spade (dig it away)" ]
+        let pictures = [ "an arrow", "an arrow with a ring (a right click sends the men here)", "an axe (mend the bridge)", "a basket (a right click gathers this)", "a hand (pick these up)", "a knife (butcher it)", "a sight (shoot it)", "a flame (camp here)", "a book (study this)", "a spade (dig it away)" ]
         if cursor_now >= 0: heard_line("clock", "the picture at the pointer is now: " + pictures[cursor_now])
     if phase != heard_phase:
         heard_phase = phase
@@ -3842,6 +3854,28 @@ def draw_jobs():
             let a0 = 15.0 * float(k)
             gl.color(float4 { 1.0, 0.97, 0.86, 0.95 * (1.0 - u) }):
                 gl.line(p + float2 { cos(a0), sin(a0) } * rr, p + float2 { cos(a0 + 15.0), sin(a0 + 15.0) } * rr, 3.0)
+
+// A glint now and then on what is there to pick up and not yet touched, in the picture: a stand of fruit, a cache,
+// the honey (D-223: Dominic, playing, 2026-11-29, "for a human, easy to miss"). A small four-pointed star that
+// comes and goes over a few seconds, each in its own time.
+def draw_glints():
+    let ws = float(gl.window_size())
+    let spots = []::float2
+    for(stands) st: if st.left > 0 and st.first == 0: spots.push(float2 { float((st.cell % W) * TILE + TILE / 2), float((st.cell / W) * TILE + TILE / 2) })
+    for(piles) pl: if pl.kind != 0: spots.push(float2 { float(pl.x), float(pl.y) })
+    gl.set_shader("color")
+    for(spots) sp, k:
+        let p = to_screen(gp(sp.x, sp.y)) - float2 { 0.0, ws.y * 0.03 }
+        if p.x < 0.0 or p.y < 0.0 or p.x > ws.x or p.y > ws.y: continue
+        let u = fraction((seen_s + float(k) * 1.37) / 3.4) * 3.4
+        if u > 1.0: continue
+        let a = sin(u * 180.0)
+        let r = ws.y * 0.012 * (0.5 + a * 0.5)
+        gl.color(float4 { 1.0, 0.97, 0.84, 0.85 * a }):
+            gl.line(p - float2 { r, 0.0 }, p + float2 { r, 0.0 }, 2.0)
+            gl.line(p - float2 { 0.0, r }, p + float2 { 0.0, r }, 2.0)
+            gl.line(p - float2 { r, r } * 0.4, p + float2 { r, r } * 0.4, 1.5)
+            gl.line(p - float2 { r, -r } * 0.4, p + float2 { r, -r } * 0.4, 1.5)
 
 def way_on() -> float2, bool:
     let exits = gobj(leg_now(), "exits")
@@ -4210,7 +4244,11 @@ def guide_tick():
     if hint_stage == 0 and chosen_men().length > 1: hint_stage = 1
     // Tab, or a click on the men's mark: the view goes to them
     if gl.button("tab") == 1: cam = men_centre()
-    if not men_in_view() and gl.button("mouse1") == 1 and magnitude(mouse_px() - men_mark()) < float(gl.window_size().y) * 0.05: cam = men_centre()
+    if not men_in_view() and gl.button("mouse1") == 1 and magnitude(mouse_px() - men_mark()) < float(gl.window_size().y) * 0.05:
+        // (and it chooses them all: Dominic, playing, 2026-11-29, "clicking on 'the men' icon, should select them all
+        // for free, not just look at them")
+        cam = men_centre()
+        selected = filter(u_id) id: man_of(id) != nil
 
 def shaded_text(t:string, at:float2, a:float):
     for([ 1.0, 0.0 ]) shade:
@@ -4477,6 +4515,17 @@ def draw_guide(dt:float):
         gl.set_font_size(int(ws.y / 22.0))
         let w = float(gl.text_size("Paused").x)
         shaded_text("Paused", float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.4 }, 0.95)
+        // (and two words under it to click: Dominic, playing, 2026-11-29, "'esc' doesnt open menu to quit the game".
+        // In a browser there is nothing to quit to)
+        gl.set_font_size(int(ws.y / 30.0))
+        pause_hover = -1
+        for(if has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
+            let tw = float(gl.text_size(word).x)
+            let at = float2 { ws.x / 2.0 - tw / 2.0, ws.y * (0.5 + 0.07 * float(n)) }
+            let m = mouse_px()
+            let over = m.x > at.x - 20.0 and m.x < at.x + tw + 20.0 and m.y > at.y - 6.0 and m.y < at.y + ws.y * 0.05
+            if over: pause_hover = n
+            shaded_text(word, at, if over: 1.0 else: 0.7)
     if hint_stage == 2 and hint_t > 9.0: hint_stage = 3
     if hint_stage < 3 and menu_alpha <= 0.0:
         hint_t += dt
@@ -4491,6 +4540,7 @@ def draw_guide(dt:float):
     if phase == "play":
         larder_tick()
         draw_jobs()
+        draw_glints()
     if seen_s < way_until:
         // (the way on: a pale ring at the gate out, or at the screen's edge toward it, and two words)
         let g, has_gate = way_on()
@@ -4506,8 +4556,10 @@ def draw_guide(dt:float):
                 gl.color(float4 { 0.95, 0.91, 0.79, 0.85 * a }):
                     gl.line(p + float2 { cos(a0), sin(a0) } * r, p + float2 { cos(a0 + 30.0), sin(a0 + 30.0) } * r, 2.0)
             gl.set_font_size(int(ws.y / 46.0))
-            let w = float(gl.text_size("The way on").x)
-            shaded_text("The way on", float2 { clamp(p.x - w / 2.0, 4.0, ws.x - w - 4.0), p.y + (if p.y > ws.y * 0.8: -r * 3.0 else: r * 1.4) }, a)
+            // (with men in the gate and not all of them: how many, so a man left behind is known of, D-224)
+            let way_word = if gate_in > 0 and gate_in < gate_of: "{gate_in} of {gate_of} men here" else: "The way on"
+            let w = float(gl.text_size(way_word).x)
+            shaded_text(way_word, float2 { clamp(p.x - w / 2.0, 4.0, ws.x - w - 4.0), p.y + (if p.y > ws.y * 0.8: -r * 3.0 else: r * 1.4) }, a)
             gl.set_shader("color")
     if seen_s < find_until:
         // (what was called out: a smaller ring on it, warm in colour, its word under it)
@@ -4666,10 +4718,15 @@ while gl.frame():
             for(u_id) id, i: send_men([ id ], u_x[i], u_y[i])
             set_phase("play")
     elif gl.button("space") == 1: paused = not paused
+    if phase == "play" and paused and gl.button("mouse1") == 1:
+        if pause_hover == 1: break
+        if pause_hover == 0: paused = false
     if phase == "menu" or phase == "play" or phase == "arriving" or phase == "leaving" or phase == "home" or phase == "after":
         if phase == "play":
             guide_tick()
+            esc_used = false
             select_tick()
+            if gl.button("escape") == 1 and not esc_used and script == "": paused = not paused
             order_tick()
         // (not at the homecoming or after it: the view goes up the lane by itself, past where the rim keeps it)
         if phase != "menu" and phase != "home" and phase != "after": camera_tick(phase == "play" and script != "tour")

@@ -592,25 +592,13 @@ def men_read():
 
 // After every sim tick: the clock, and whether the men are all standing in a gate that leads on. Returns that
 // gate's edge ("" while they aren't).
-// The chosen men mend broken bridge k (#20, D-049): it costs wood, and the wood is what they carry on their backs. If
-// they carry enough between them it comes off their loads and they go to work; if not, nothing happens. Whether.
+// The chosen men mend broken bridge k (#20, D-049) with what lies about it: no wood to cut and carry first (D-221,
+// Dominic 2026-11-29: "i thought we were getting rid of cutting wood, no real value im seeing"). The engine's price
+// for it is put in the store as they start. Whether.
 def mend_bridge(ids:[int], k:int) -> bool:
     if br_up[k] == 1: return false
     let wood = str_index(resource_names, "wood")
-    if br_payer[k] < 0:
-        var have = 0
-        for(ids) id:
-            let i = index_of(id)
-            if i >= 0 and u_carry_kind[i] == wood + 1: have += u_carry[i]
-        var need = br_cost[wood]
-        if have < need: return false
-        for(ids) id:
-            let i = index_of(id)
-            if i >= 0 and u_carry_kind[i] == wood + 1 and need > 0:
-                let n = min(need, u_carry[i])
-                u_carry[i] -= n
-                need -= n
-        stock[wood][0] += br_cost[wood]
+    if br_payer[k] < 0: stock[wood][0] += br_cost[wood]
     issue_cmd(0, CMD_HELP_BUILD, ids, br_id[k], 0, 0, 0)
     return true
 
@@ -679,6 +667,8 @@ def unstick_men():
             if d < unstick_d.get(m.uid, 1 << 30) - 5: unstick_sent.set(m.uid, 0)
         unstick_d.set(m.uid, d)
 
+var gate_in = 0  // how many of the men stand in the gate out with the most of them in it, and of how many
+var gate_of = 0
 var gate_called = false  // a man left behind has just been called on to the gate, for one of the others to say so
 
 def route_tick() -> string:
@@ -742,24 +732,34 @@ def route_tick() -> string:
     if not gates_armed:
         if in_any == 0 and alive > 0: gates_armed = true
         return ""
-    // (a camp made in the gate in the evening or at night: they stay the night there, and go on in the morning)
-    if (is_night() or hour_now() >= 18.0) and camps_made(): return ""
     let exits = gobj(leg_now(), "exits")
+    gate_in = 0
+    gate_of = alive
+    for(gate_names) name, g: if has(exits, name): gate_in = max(gate_in, inside[g])
+    // (a camp made in the gate in the evening or at night: they stay the night there, and go on in the morning.
+    // Only with men at its fire: a fire left burning behind them held the gate shut till morning)
+    if (is_night() or hour_now() >= 18.0) and men_at_a_camp(): return ""
     for(gate_names) name, g:
         if alive > 0 and inside[g] == alive and has(exits, name): return name
+        // (three in four of them a minute in the gate and the rest not come, called or not: they go on, and the
+        // last come up on the road. Dominic, playing, 2026-11-29: "going to next place, does it require all men?
+        // unsure if im missing one or not ... im stuck and cant leave it". D-224)
+        if alive > 1 and has(exits, name) and inside[g] * 4 >= alive * 3 and gate_wait >= 120:
+            print "(gate: {alive - inside[g]} not come after a minute, the band goes on)"
+            return name
     // (most of the band stood in a gate out and somebody left behind: after some seconds he is called on to them.
     // Playing the homecoming by hand, 2026-11-24, one man missed by the drag stood at the far gate, the other
     // nineteen stood in the gate home, and nothing happened or was said. This runs every tenth tick.)
     var waiting = false
     for(gate_names) name, g:
-        if alive > 1 and has(exits, name) and inside[g] * 4 >= alive * 3 and not camps_made():
+        if alive > 1 and has(exits, name) and inside[g] * 4 >= alive * 3 and not men_at_a_camp():
             waiting = true
             gate_wait++
             if gate_wait >= 12 and gate_wait % 20 == 12:
                 let r = gate_rects[g]
                 for(men) m:
                     let i = index_of(m.uid)
-                    if m.alive and i >= 0 and not in_rect(r, u_x[i] / TILE, u_y[i] / TILE) and u_foe[i] == 0 and u_moving[i] == 0 and not is_asleep(m.uid):
+                    if m.alive and i >= 0 and not in_rect(r, u_x[i] / TILE, u_y[i] / TILE) and u_foe[i] == 0 and u_moving[i] == 0:
                         print "(gate: {m.name} is called on to the others)"
                         gate_called = true
                         send_men([ m.uid ], (r[0] + r[2]) * TILE / 2 + TILE / 2, (r[1] + r[3]) * TILE / 2 + TILE / 2)

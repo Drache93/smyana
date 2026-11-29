@@ -1674,3 +1674,45 @@ unsigned Mac zip as a download beside it. No Windows or Linux builds. This goes 
 `.github/workflows/web-build.yml`, builds the browser zip on GitHub on every merge to main as the run's artifact
 "Smyana-web", as `macos-build.yml` builds "Smyana-macos". It uses the Lobster fork at 3b1f968c (the commit Creel
 names plus the browser's fixes) and Emscripten 7.0.1.
+
+## D-221: no tree is felled; the bridge is mended with what lies about (2026-11-29)
+
+Dominic, playing: "i thought we were getting rid of cutting wood, no real value im seeing", then "unless we can make
+acart". Claude's call, two days from the deadline: a cart is new art, and a thing that must follow the men through
+fords, ledges and gates, and there is no time to make that safe; so cutting goes. Felling was already only for the
+gorge's broken bridge (2026-11-13). Now a right click on the broken bridge sends the chosen men to mend it, with no
+wood to cut and carry first; the axe pointer shows over the bridge, not over young trees. The ford is still the other
+way. A camp's fire never needed cut wood (two men fetch dead wood).
+
+## D-222: one camp, and every man comes to it (2026-11-29)
+
+Dominic, playing: "making camp, evertyone should be forced to it", "1 camp". The camp order is made where the chosen
+men stand, and every living man walks to it, chosen or not. A new camp puts the old one out. The order given again
+by men in a camp calls in whoever is not there yet; with all of them there it puts the fire out, as before. (Claude.)
+
+## D-223: about three times as many things to find, and a glint on them (2026-11-29)
+
+Dominic, playing: "there's not enough things in the map too find. testing with AI its easier to find them i guess, but
+for a human, easy to miss. ITs not about difficulty, but about boredom". This turns D-134's "fewer, bigger finds"
+part of the way back. Claude's numbers: each kind of stand grows 3 to 6 or 5 to 8 a place where it grew 1 to 2 or 2
+to 3, each holding about half as much; they may grow two tiles from the trail (four in the shade), nine tiles apart.
+Three finds at the side paths' ends, not two. Three to five small caches (3 to 6 portions, now and then wool) lie off
+the trail anywhere a man can walk. The men call a stand out from eleven tiles, not eight. A stand not yet touched, a
+cache and the honey glint now and then: a small pale star for a second, every three or four seconds. No new kinds of
+find: there was no time to make and source them properly.
+
+## D-224: the gate says how many men are in it, and does not hold the band for ever (2026-11-29)
+
+Dominic, playing: "going to next place, does it require all men? unsure if im missing one or not. But i think 5th
+map, the one with destroyed bridge, im stuck and cant leave it". The rule stays: every living man in the far edge.
+Claude could not reproduce his stall, so three changes for the likely causes. The way-on mark reads "17 of 20 men
+here" while some are in the gate and not all. A fire left burning elsewhere no longer holds the gate shut through the
+evening and night, and no longer stops the men left behind being called on; only men at a camp's fire do. And with
+three in four of the band a minute in the gate, they go on, and the rest come with them.
+
+## D-225: small things asked for in play (2026-11-29)
+
+Dominic, playing. "clicking away from pack should close it": a left click off the open pack closes it and does
+nothing else. "clicking on 'the men' icon, should select them all for free, not just look at them": it does.
+"'esc' doesnt open menu to quit the game": Escape closes the pack if it is open, else it pauses, and the pause has
+two words to click, Resume and Quit (Resume only in the browser). Escape no longer lets the chosen men go. (Claude.)

@@ -131,12 +131,12 @@
       "look": "berries_blue",
       "gives": "food",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       6,
-       10
+       3,
+       5
       ],
       "where": "light",
       "call": "Bilberries here."
@@ -146,12 +146,12 @@
       "look": "herbs",
       "gives": "goods",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       3,
-       5
+       2,
+       3
       ],
       "where": "light",
       "call": "Herbs, for home.",
@@ -164,12 +164,12 @@
       "look": "nuts",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       12,
-       20
+       6,
+       10
       ],
       "where": "shade",
       "call": "Beechnuts under these."
@@ -179,12 +179,12 @@
       "look": "mushrooms",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       10,
-       18
+       5,
+       9
       ],
       "where": "shade",
       "call": "Ceps. Look."
@@ -196,12 +196,12 @@
       "look": "rosehips",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       6,
-       10
+       3,
+       5
       ],
       "where": "light",
       "call": "Rose hips, still on the bush."
@@ -213,12 +213,12 @@
       "look": "greens",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       4,
-       8
+       2,
+       4
       ],
       "where": "light",
       "call": "Young nettles."
@@ -232,12 +232,12 @@
       "look": "berries_red",
       "gives": "food",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       5,
-       8
+       3,
+       4
       ],
       "where": "light",
       "call": "Strawberries!"
@@ -247,12 +247,12 @@
       "look": "herbs",
       "gives": "goods",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       3,
-       5
+       2,
+       3
       ],
       "where": "light",
       "call": "Herbs, for home.",
@@ -265,12 +265,12 @@
       "look": "pears",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       12,
-       20
+       6,
+       10
       ],
       "where": "light",
       "call": "Pears, there."
@@ -280,12 +280,12 @@
       "look": "mushrooms",
       "gives": "food",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       10,
-       16
+       5,
+       8
       ],
       "where": "shade",
       "call": "Ceps. Look."
@@ -297,12 +297,12 @@
       "look": "rosehips",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       6,
-       10
+       3,
+       5
       ],
       "where": "light",
       "call": "Rose hips, still on the bush."
@@ -314,12 +314,12 @@
       "look": "greens",
       "gives": "food",
       "stands": [
-       2,
-       3
-      ],
-      "amount": [
        5,
        8
+      ],
+      "amount": [
+       3,
+       4
       ],
       "where": "shade",
       "call": "Wild garlic. Smell it."
@@ -333,12 +333,12 @@
       "look": "berries_blue",
       "gives": "food",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       6,
-       10
+       3,
+       5
       ],
       "where": "light",
       "call": "Bilberries here."
@@ -350,12 +350,12 @@
       "look": "mushrooms",
       "gives": "food",
       "stands": [
-       3,
-       4
+       7,
+       10
       ],
       "amount": [
-       12,
-       20
+       6,
+       10
       ],
       "where": "shade",
       "call": "Ceps under the firs."
@@ -371,12 +371,12 @@
       "look": "berries_blue",
       "gives": "food",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       6,
-       10
+       3,
+       5
       ],
       "where": "light",
       "call": "Bilberries here."
@@ -386,12 +386,12 @@
       "look": "herbs",
       "gives": "goods",
       "stands": [
-       1,
-       2
+       3,
+       6
       ],
       "amount": [
-       4,
-       6
+       2,
+       3
       ],
       "where": "high",
       "call": "Mountain tea, in flower.",
@@ -404,12 +404,12 @@
       "look": "berries_red",
       "gives": "food",
       "stands": [
-       2,
-       3
+       5,
+       8
       ],
       "amount": [
-       8,
-       12
+       4,
+       6
       ],
       "where": "light",
       "call": "Lingonberries."
@@ -419,12 +419,12 @@
       "look": "herbs",
       "gives": "goods",
       "stands": [
-       1,
-       1
+       3,
+       4
       ],
       "amount": [
        2,
-       4
+       3
       ],
       "where": "high",
       "call": "Mountain tea, gone to seed.",
@@ -436,7 +436,7 @@
    }
   },
   "most_men": 4,
-  "call_tiles": 8
+  "call_tiles": 11
  },
  "packs": {
   "_doc": "A man's pack (docs/survival.md, #67, #69): it holds 'most' of food portions and goods together; a bundle of wood on top weighs 'wood'. A full pack takes 'slow' hundredths off his pace (in proportion as it fills). X: the chosen men drop their packs where they stand, keeping 'keep_food' portions each; a pile left at the foot of an old tree is a cache. A pile is found by a patrol passing that sees it (the cover over it hides it as it hides a man: the leaves falling, the tree felled) and taken; the bear smells food in one from 'bear_smell_tiles' and eats it. Right-click a pile with men chosen and they share it out into their packs.",
@@ -456,8 +456,10 @@
   }
  },
  "finds": {
-  "_doc": "What lies off the trail by the run's seed (docs/off-the-path.md, Dominic 2026-11-13: 'The goal is getting bak home with enough resources, knowledge and men to improve your village'): up to 'per_place' finds a place, no two of a kind, each at the end of a side path whose clearing has no game at it, the kind picked by 'weight' among those the place's wood has ('woods'; none: any). A 'hut' is a shepherds' hut, empty after the flocks go down in late October (the Sarakatsani leave the mountains on St Demetrius' day, 26 October): dry-stacked stone, a slab roof, one door, a hearth in the middle (summer-pasture huts of the Balkan mountains, parksdinarides.org). A camp made at it has its fire inside, seen only 'seen_tiles' off, and the men asleep in it are 'warm' warmer, out of the wind. A 'cache' is food and goods another band put by under stones ('food' and 'goods': from, to), found only by going down the path. 'honey' is wild bees in a hollow old tree (a Rhodope village's legend of oaks and walnuts whose hollows wild bees lived in, BNR 2023; swarms settled in hollow trees, BNR on Bulgarian beekeeping): 'food' portions, and the bear smells it as it smells a cache. A cache and the honey are taken like a pile of packs; a patrol that sees one takes it.",
-  "per_place": 2,
+  "_doc": "What lies off the trail by the run's seed (docs/off-the-path.md, Dominic 2026-11-13: 'The goal is getting bak home with enough resources, knowledge and men to improve your village'): up to 'per_place' finds a place, no two of a kind, each at the end of a side path whose clearing has no game at it, the kind picked by 'weight' among those the place's wood has ('woods'; none: any). A 'hut' is a shepherds' hut, empty after the flocks go down in late October (the Sarakatsani leave the mountains on St Demetrius' day, 26 October): dry-stacked stone, a slab roof, one door, a hearth in the middle (summer-pasture huts of the Balkan mountains, parksdinarides.org). A camp made at it has its fire inside, seen only 'seen_tiles' off, and the men asleep in it are 'warm' warmer, out of the wind. A 'cache' is food and goods another band put by under stones ('food' and 'goods': from, to), found only by going down the path. 'honey' is wild bees in a hollow old tree (a Rhodope village's legend of oaks and walnuts whose hollows wild bees lived in, BNR 2023; swarms settled in hollow trees, BNR on Bulgarian beekeeping): 'food' portions, and the bear smells it as it smells a cache. A cache and the honey are taken like a pile of packs; a patrol that sees one takes it. Since 2026-11-29 (Dominic, playing: \"there's not enough things in the map too find. testing with AI its easier to find them i guess, but for a human, easy to miss. ITs not about difficulty, but about boredom\", D-223) a place also has 'strewn' (from, to) small caches of 'strewn_food' portions each, set down off the trail anywhere a man can walk, and the stands are about three times as many and half as big.",
+  "per_place": 3,
+  "strewn": [3, 5],
+  "strewn_food": [3, 6],
   "kinds": {
    "hut": {
     "weight": 3,
