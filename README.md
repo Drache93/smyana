@@ -27,7 +27,12 @@ about two hours.
 
 ## Play it
 
-On a Mac or on Linux:
+The game's itch.io page has it to play in the browser, and a zip for macOS to download beside it (unsigned: unzip,
+right-click `Smyana.command` and choose Open). Both are built here on GitHub from this source, by
+[`web-build.yml`](.github/workflows/web-build.yml) and [`macos-build.yml`](.github/workflows/macos-build.yml)
+(the artifacts "Smyana-web" and "Smyana-macos" of their latest runs).
+
+From the source, on a Mac or on Linux:
 
 ```sh
 git clone https://github.com/Drache93/smyana
@@ -40,10 +45,6 @@ That is all of it. The first run fetches the engine and fetches and builds
 `.lobster/` (a few minutes, once). It needs git, cmake and a C++ compiler, and says how to get
 them if one is missing (on a Mac: `xcode-select --install` and `brew install cmake`). After
 that it starts in a second or two. `./play.sh windowed` plays in a window.
-
-There is also an unsigned zip for macOS, built by
-[`macos-build.yml`](.github/workflows/macos-build.yml) (the artifact "Smyana-macos" of its
-latest run): unzip, right-click `Smyana.command` and choose Open.
 
 ## How to play
 
