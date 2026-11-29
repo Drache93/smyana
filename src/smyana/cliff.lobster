@@ -5,8 +5,22 @@
 // regular beds with joints; Dominic: "The cliff are bricks?")
 // Same name, loaded after Creel's, so it takes its place. The helpers are Creel's own (the head of TERRAIN_SHADERS).
 
+// Creel's terrain shaders with the dither's table worked out by sums, not read from an array made in the shader: on
+// a phone's graphics chip the ground came out dotted in a grid wherever two tones are dithered (Dominic's phone,
+// 2026-11-29: "Some artifacts on ground textures"), and a table built in a function and read by a worked-out index
+// is a known weak spot of those chips' compilers. The same sixteen numbers, so nothing changes where it worked. A
+// guess until it is seen on his phone. D-227.
+def terrain_shaders() -> string:
+    let from_line = "float BAYER[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);"
+    let k_line = "int k = (ap.y % 4) * 4 + (ap.x % 4);"
+    assert find_string(TERRAIN_SHADERS, from_line) >= 0 and find_string(TERRAIN_SHADERS, k_line) >= 0
+    var t = replace_string(TERRAIN_SHADERS, from_line, "int bx = ap.x & 3; int by = ap.y & 3; int bq = bx ^ by;")
+    t = replace_string(t, k_line, "")
+    return replace_string(t, "return BAYER[k] / 16.0 - 0.5;", "return float((bq & 1) * 8 + (by & 1) * 4 + (bq & 2) + (by >> 1)) / 16.0 - 0.5;")
+
 def cliff_shaders() -> string:
-    return substring(TERRAIN_SHADERS, 0, find_string(TERRAIN_SHADERS, "SHADER terrain")) + """SHADER cliff
+    let ts = terrain_shaders()
+    return substring(ts, 0, find_string(ts, "SHADER terrain")) + """SHADER cliff
     VERTEX
         INPUTS apos:4 atc:2 acolor:4
         UNIFORMS mvp
