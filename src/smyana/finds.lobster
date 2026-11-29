@@ -25,12 +25,42 @@ def pick_in(v:[JV], h:int) -> int:
     let hi = if v.length > 1: as_int(v[1]) else: lo
     return lo + h % (hi - lo + 1)
 
+// Small caches set down off the trail all over a place, the first time the men come to it (D-223: Dominic, playing,
+// 2026-11-29, "there's not enough things in the map too find"): on open ground a man can walk to, three tiles or
+// more from the trail, away from the gates and from each other.
+def caches_strew(place:string):
+    let v = glist(finds_cfg(), "strewn")
+    if not v.length: return
+    let seed = run_seed * 613 + leg_hash(place)
+    let want = pick_in(v, threat_hash(seed, 1, 1))
+    let grass = str_index(tr_names, "grass")
+    let trail = str_index(tr_names, "trail")
+    let rim = gint(su_map, "rim", 0) + 4
+    var placed = 0
+    for(W * H) n:
+        if placed >= want: break
+        let c = (n * 7919 + threat_hash(seed, 2, 2)) % (W * H)
+        let x = c % W
+        let y = c / W
+        if x < rim or y < rim or x >= W - rim or y >= H - rim or terrain[c] != grass or walks[0][c] != 1: continue
+        var ok = true
+        for(49) k:
+            let o = c + (k / 7 - 3) * W + k % 7 - 3
+            if o >= 0 and o < W * H and (terrain[o] == trail or walks[0][o] != 1 and k / 7 >= 2 and k / 7 <= 4 and k % 7 >= 2 and k % 7 <= 4): ok = false
+        for(gate_rects) r: if abs(x - (r[0] + r[2]) / 2) + abs(y - (r[1] + r[3]) / 2) < 14: ok = false
+        if not ok or pile_within(x * TILE, y * TILE, 14): continue
+        let h = threat_hash(seed, c, 3)
+        piles.push(Pile { x * TILE + TILE / 2, y * TILE + TILE / 2, pick_in(glist(finds_cfg(), "strewn_food"), h), if h / 11 % 4 == 0: [ WARE_WOOL ] else: []::int, kind: PILE_CACHE })
+        print "find: {place} small cache at {x},{y}"
+        placed++
+
 // A place set up, after its game (hunt_enter): its finds set down at the ends of the paths the game is not at. The
 // huts every time (they stand); the caches and the honey the first time only (piles keep what is left of them).
 def finds_enter(place:string):
     huts = []
     let first = finds_placed.get(place, 0) == 0
     finds_placed.set(place, 1)
+    if first: caches_strew(place)
     if not side_paths.length: return
     let hut_t = str_index(tr_names, "hut")
     let old = str_index(tr_names, "tree")

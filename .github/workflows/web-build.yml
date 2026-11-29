@@ -1,0 +1,46 @@
+# Builds the browser version of Smyana (WebAssembly, WebGL 2): the zip to upload to itch.io as "played in the browser".
+# Runs on a push to main, on a change to this file or to tools/web/, and by hand (Actions, "Web build", Run workflow).
+# The zip is the run's artifact "Smyana-web". The Lobster it uses is the fork at LOBSTER_WEB below: the commit Creel
+# names plus the fixes the browser needs (Drache93/lobster PR 1).
+name: Web build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [".github/workflows/web-build.yml", "tools/web/**"]
+permissions:
+  contents: read
+env:
+  LOBSTER_WEB: 3b1f968c464d83b154d946762a0f764d03c6b901
+  EMSCRIPTEN: 7.0.1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: What Lobster needs to build
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libgl1-mesa-dev libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev zip
+      - name: Lobster, with the browser's fixes
+        run: |
+          git clone https://github.com/Drache93/lobster "$RUNNER_TEMP/lobster"
+          git -C "$RUNNER_TEMP/lobster" checkout -q "$LOBSTER_WEB"
+          cd "$RUNNER_TEMP/lobster/dev"
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target lobster -j "$(nproc)"
+      - name: Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          cd "$RUNNER_TEMP/emsdk"
+          ./emsdk install "$EMSCRIPTEN"
+          ./emsdk activate "$EMSCRIPTEN"
+      - name: Build
+        run: LOBSTER_DIR="$RUNNER_TEMP/lobster" EMSDK="$RUNNER_TEMP/emsdk" tools/web/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Smyana-web
+          path: build/smyana-web.zip
+          if-no-files-found: error

@@ -15,6 +15,7 @@ class Camp:
     lit:bool = false      // the fire burns
     lit_at:int = 0        // the tick the fire catches (it is being laid till then)
     laid_from:int = 0     // the tick the men began to lay it
+    lit_uh:int = 0        // the clock when they began (millionths of an hour since the run began)
     empty_since:int = -1  // the tick the last man walked off from it (-1: men in it)
     meal_day:int = -1     // the evening it last fed the men
     hut:bool = false      // made at a shepherds' hut: the fire on its hearth, inside (smyana/finds.lobster)
@@ -65,6 +66,7 @@ def survival_begin():
 
 // A place set up (enter_leg): no camp in it yet, and nobody asleep.
 def survival_enter():
+    for(sv_camps) gone: gone.lit = false
     sv_camps = []
     wood_goers = []
     asleep.clear()
@@ -106,6 +108,11 @@ def camp_of(i:int) -> int:
     let r = gint(sv_cfg("camp"), "in_tiles", 5) * TILE
     return find(sv_camps) cp: dist2(u_x[i], u_y[i], cp.x, cp.y) <= r * r
 
+// Whether any man is at a camp's fire.
+def men_at_a_camp() -> bool:
+    for(u_id) id, i: if man_of(id) != nil and camp_of(i) >= 0: return true
+    return false
+
 def is_asleep(uid:int) -> bool: return asleep.get(uid, 0) == 1
 
 // The evening it is: it turns at the meal hour, so a night belongs to the evening before it.
@@ -146,37 +153,45 @@ def man_state(m:Man) -> string:
     return s
 
 // ---- the orders
+var camp_calls_all = true  // (the checks put it off, to compare men at a fire with men out in the cold)
+
 // Make camp where the chosen men stand (C), or, if they are in a camp already, put its fire out, or light it again.
 // The fire costs wood off their backs; with none carried it takes longer, while they find dead wood. Whether a new
 // camp was made.
 def camp_order(ids:[int]) -> bool:
-    let here = filter(ids) id: index_of(id) >= 0
-    if not here.length: return false
+    let chosen = filter(ids) id: index_of(id) >= 0
+    if not chosen.length: return false
     let c = sv_cfg("camp")
-    // (in a camp already: its fire out, or lit again)
-    for(here) id:
+    // (one camp, and every man comes to it, chosen or not: Dominic, playing, 2026-11-29, "making camp, evertyone
+    // should be forced to it", "1 camp". D-222)
+    let here = if camp_calls_all: (filter(u_id) id: man_of(id) != nil) else: chosen
+    // (in a camp already: the men not in it are called in; with all of them there, its fire out, or lit again)
+    for(chosen) id:
         let k = camp_of(index_of(id))
         if k >= 0:
             let cp = sv_camps[k]
             // (still being laid: the order again leaves it be, not puts it out; a player who saw no fire yet asked
             // again, 2026-11-13)
             if cp.lit and tick < cp.lit_at: return false
-            if cp.lit:
+            let strays = filter(here) o: camp_of(index_of(o)) != k
+            if cp.lit and strays.length:
+                for(strays) o, n: send_men([ o ], cp.x + (n % 5 - 2) * TILE / 2, cp.y + TILE + (n / 5) * TILE / 2)
+            elif cp.lit:
                 cp.lit = false
                 cp.lit_at = 0
             else: camp_light(cp, here)
             return false
     var cx = 0
     var cy = 0
-    for(here) id:
+    for(chosen) id:
         let i = index_of(id)
-        cx += u_x[i] / here.length
-        cy += u_y[i] / here.length
+        cx += u_x[i] / chosen.length
+        cy += u_y[i] / chosen.length
     // (where the man nearest their middle stands, not the middle itself: with men spread along a shelf road or out
     // gathering, the middle can be ground none of them can walk to, and a playthrough found a night at the pass
     // with a camp nobody reached, no meal and no sleep, 2026-11-22)
-    var mid = index_of(here[0])
-    for(here) id:
+    var mid = index_of(chosen[0])
+    for(chosen) id:
         let i = index_of(id)
         if dist2(u_x[i], u_y[i], cx, cy) < dist2(u_x[mid], u_y[mid], cx, cy): mid = i
     cx = u_x[mid]
@@ -197,7 +212,8 @@ def camp_order(ids:[int]) -> bool:
     let best = if hut >= 0: hut else: open_spot(cell_of(cx, cy))
     cx = (best % W) * TILE + TILE / 2
     cy = (best / W) * TILE + TILE / 2
-    sv_camps = filter(sv_camps) cp: cp.lit
+    for(sv_camps) gone: gone.lit = false
+    sv_camps = []
     let cp = Camp { cx, cy, hut: hut >= 0 }
     sv_camps.push(cp)
     camp_light(cp, here)
@@ -246,6 +262,7 @@ def camp_light(cp:Camp, ids:[int]):
             need -= n
     cp.lit = true
     cp.laid_from = tick
+    cp.lit_uh = clock_uh
     cp.lit_at = tick + gint(c, if need > 0: "lay_bare_s" else: "lay_s", 4) * TICK_HZ
 
 // The most open cell within four tiles of c (the most open ground within two tiles round it), the nearest of those.

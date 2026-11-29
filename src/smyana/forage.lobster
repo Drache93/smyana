@@ -107,12 +107,12 @@ def stands_grow():
             let y = c / W
             if x >= rim and y >= rim and x < W - rim and y < H - rim and walks[0][c] == 1 and not by_gate(c):
                 let t = terrain[c]
-                if where == "light" and t == grass and far[c] >= 4 and open_round(c, 2) >= 22: spots.push(c)
-                elif where == "shade" and t == grass and far[c] >= 8 and trees_round(c, 2) >= 4: spots.push(c)
-                elif where == "high" and (t == bare or t == grass) and far[c] >= 3 and open_round(c, 2) >= 20: spots.push(c)
+                if where == "light" and t == grass and far[c] >= 2 and open_round(c, 2) >= 20: spots.push(c)
+                elif where == "shade" and t == grass and far[c] >= 4 and trees_round(c, 2) >= 3: spots.push(c)
+                elif where == "high" and (t == bare or t == grass) and far[c] >= 2 and open_round(c, 2) >= 20: spots.push(c)
         var placed = 0
         for(spots) c:
-            if placed < want and not by_gate(c) and (find(stands) s: abs(s.cell % W - c % W) + abs(s.cell / W - c / W) < 12) < 0 and hut_near((c % W) * TILE, (c / W) * TILE, 5) < 0 and not pile_within((c % W) * TILE, (c / W) * TILE, 5):
+            if placed < want and not by_gate(c) and (find(stands) s: abs(s.cell % W - c % W) + abs(s.cell / W - c / W) < 9) < 0 and hut_near((c % W) * TILE, (c / W) * TILE, 5) < 0 and not pile_within((c % W) * TILE, (c / W) * TILE, 5):
                 let am = glist(f, "amount")
                 let lo = if am.length: as_int(am[0]) else: 4
                 let hi = if am.length > 1: as_int(am[1]) else: lo

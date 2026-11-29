@@ -179,7 +179,6 @@ expect(u_carry[index_of(men[2].uid)] == 0, "a digger carries nothing away")
 go_on(walk_to_gate("east"), "all the men got by the landslide to the east gate")
 expect(place_now() == "gorge" and br_up.length == 1 and br_up[0] == 0, "the gorge: its bridge is down")
 let wood_k = str_index(resource_names, "wood") + 1
-expect(not mend_bridge([ men[5].uid ], 0), "a man with no wood cannot mend the bridge")
 // (the cutter still has his load from the beech valley; a second man is given one)
 let menders = [ cutter.uid, men[1].uid ]
 u_carry[index_of(men[1].uid)] = r_carry
@@ -197,8 +196,7 @@ let dry_wade = wade_pace(true)
 year_force = 2700
 expect(high_water() == 1000 and wade_pace(true) < dry_wade and ford_cold() > 50, "in the thaw the water is high and cold, and the ford slower ({wade_pace(true)})")
 year_force = -1
-expect(mend_bridge(menders, 0), "two men with a load of wood each set to mending it")
-expect(u_carry[index_of(menders[0])] + u_carry[index_of(menders[1])] == 2 * r_carry - br_cost[wood_k - 1], "the wood came off their backs")
+expect(mend_bridge(menders, 0), "two men set to mending it, with no wood to cut first (D-221)")
 var mended_at = -1
 for(3000) n:
     if mended_at < 0:
@@ -498,7 +496,10 @@ for(cold_ones) id, n:
     let to = road_on_open([ u_x[index_of(id)] - 12 * TILE + (n % 4) * 700, u_y[index_of(id)] + (n / 4) * 700 ])
     issue_cmd(0, CMD_MOVE, [ id ], to[0], to[1], 0, 0)
 let food_before = (fold(men, 0) a, m: a + m.food)
+// (half of them only, for the comparison: in play the order calls every man in, D-222)
+camp_calls_all = false
 expect(camp_order(campers), "the men make camp")
+camp_calls_all = true
 var slept = 0
 var wolves_near_fire = 1 << 30
 for(80 * TICK_HZ):
@@ -573,7 +574,7 @@ let food0 = fold(men, 0) a, m: a + m.food
 let gi = index_of(gatherers[0])
 var nearest_stand = -1
 for(stands) st: if nearest_stand < 0 or dist2((st.cell % W) * TILE, (st.cell / W) * TILE, u_x[gi], u_y[gi]) < dist2((nearest_stand % W) * TILE, (nearest_stand / W) * TILE, u_x[gi], u_y[gi]): nearest_stand = st.cell
-expect(stands_n >= 3 and stands_n <= 8 and left_before >= 40, "autumn beeches have a few rich stands ({stands_n}, {left_before} in all)")
+expect(stands_n >= 8 and stands_n <= 18 and left_before >= 40, "autumn beeches have many small stands ({stands_n}, {left_before} in all)")
 expect((find(stands) st: gstr(forage_finds()[st.kind], "id", "") == "ceps") >= 0, "among them ceps")
 expect(forage_order(gatherers, nearest_stand), "men go to one")
 var seen_stand = -1
