@@ -2585,14 +2585,24 @@ def select_tick():
     touch_tap = false
     if touch:
         selected = filter(u_id) id: man_of(id) != nil
-        if paused: return
+        // (paused: any tap goes on, there being no Escape or Space on a phone and nothing to quit to in a browser)
+        if paused:
+            if gl.button("mouse1") == 1:
+                paused = false
+                dragging = true
+                touch_moved = true
+            return
         if gl.button("mouse1") == 1:
             dragging = true
             drag_from = m
             touch_prev = m
             touch_moved = false
             let sg = sign_under()
-            if sg >= 0:
+            // (the two bars in the picture's top left corner: the pause)
+            if magnitude(m) < float(gl.window_size().y) * 0.11:
+                paused = true
+                touch_moved = true
+            elif sg >= 0:
                 sign_order(sg)
                 touch_moved = true
             elif not men_in_view() and magnitude(m - men_mark()) < float(gl.window_size().y) * 0.09:
@@ -4557,6 +4567,10 @@ def draw_guide(dt:float):
     let ws = float(gl.window_size())
     gl.set_shader("color")
     gl.set_font_name("../data/fonts/OldStandard/OldStandard-Regular.ttf")
+    if touch and not paused:
+        // (the pause, for a finger: two faint bars in the corner)
+        for(2) n:
+            gl.color(float4 { 0.97, 0.93, 0.82, 0.45 }): gl.translate(float2 { ws.y * (0.035 + 0.018 * float(n)), ws.y * 0.035 }): gl.rect(float2 { ws.y * 0.008, ws.y * 0.035 })
     if paused:
         veil(0.3)
         gl.set_shader("color")
@@ -4567,7 +4581,7 @@ def draw_guide(dt:float):
         // In a browser there is nothing to quit to)
         gl.set_font_size(int(ws.y / 30.0))
         pause_hover = -1
-        for(if has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
+        for(if touch: [ "Tap to go on" ] elif has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
             let tw = float(gl.text_size(word).x)
             let at = float2 { ws.x / 2.0 - tw / 2.0, ws.y * (0.5 + 0.07 * float(n)) }
             let m = mouse_px()
@@ -4794,7 +4808,7 @@ while gl.frame():
             for(u_id) id, i: send_men([ id ], u_x[i], u_y[i])
             set_phase("play")
     elif gl.button("space") == 1: paused = not paused
-    if phase == "play" and paused and gl.button("mouse1") == 1:
+    if phase == "play" and paused and gl.button("mouse1") == 1 and not touch:
         if pause_hover == 1: break
         if pause_hover == 0: paused = false
     if phase == "menu" or phase == "play" or phase == "arriving" or phase == "leaving" or phase == "home" or phase == "after":

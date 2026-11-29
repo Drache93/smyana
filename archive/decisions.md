@@ -1738,7 +1738,7 @@ the order a right click gives (walk, gather, shoot, camp in a hut, mend); a fing
 fingers pinch to zoom; the signs are tapped. No new buttons on the picture. The page (`tools/web/shell.html`) sees a
 touch screen and starts the game with `touch` (`?touch` and `?mouse` force it either way); the pinch is turned into
 the wheel there. The words on the screen say "Tap" where they said "Right click". Not built: choosing only some of
-the men with a finger, and a pause (there is no Escape on a phone). The desktop is unchanged.
+the men with a finger. (A pause was added the same night: two faint bars in the top left corner, and any tap goes on.) The desktop is unchanged.
 The dotted ground: Claude's guess is the dither's table, an array made inside the shader and read by a worked-out
 index, which phone graphics chips' compilers are known to get wrong; the game now gives Creel's terrain shaders the
 same sixteen numbers worked out by sums (`terrain_shaders` in `src/smyana/cliff.lobster`). Not seen on a phone yet.
