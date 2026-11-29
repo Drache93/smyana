@@ -4359,7 +4359,7 @@ def pack_rows() -> [int], [string]:
             if knows_drain(m): knowers++
     let days = bread_days()
     let pics = [ 0 ]
-    let words = [ if food <= 0: "No bread left" elif days < 1: "Bread for less than a day" elif days == 1: "Bread for a day" else: "Bread for {days} days" ]
+    let words = [ if food <= 0: "No food left" elif days < 1: "Food for less than a day" elif days == 1: "Food for a day" else: "Food for {days} days" ]
     if larder_fruit > 0:
         pics.push(6)
         words.push(if larder_fruit == 1: "One portion gathered on the mountain" else: "{larder_fruit} portions gathered on the mountain")

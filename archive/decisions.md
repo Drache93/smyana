@@ -1648,3 +1648,10 @@ Picture: `archive/images/2026-11-29/01-the-fire-laid-under-its-ring-then-sleep.p
 - "i picked up strawberries twice, and my pack doesnt show them. just bread": the pack has a row for what was
   gathered and a row for meat, in portions. The game keeps one number for food; what is fresh is taken to be eaten
   first (gathered, then meat, then bread). Seen in the game: "5 portions gathered on the mountain".
+
+## D-218 (2026-11-29, Dominic): the pack's count is food, not bread
+
+"was it previously showing as bread? because fine if generic food thing, just dont call it bread". It was: "Bread for
+4 days". The pack's first row now reads "Food for 4 days", and the two lines the men say when it runs low say food.
+The opening line still says bread, which is what they set out with. D-217's rows for what was gathered and for meat
+stay under it.
