@@ -21,7 +21,7 @@ Dominic chose it on 2026-11-24.
 
 ## What it is built on
 
-- **Creel**, the engine, by Casaide (Apache License 2.0): <https://github.com/Casaide/creel>. First built for *Age of
+- **Creel**, the engine, by Dominic Cassidy (Apache License 2.0): <https://github.com/Casaide/creel>. First built for *Age of
   Anything*.
 - **Lobster**, the language Creel and the game are written in, by Wouter van Oortmerssen (Apache License 2.0):
   <https://github.com/aardappel/lobster>, in the fork <https://github.com/Drache93/lobster>.
