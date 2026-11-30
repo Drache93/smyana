@@ -67,6 +67,10 @@ heard_on = (find(args) a: a == "heard") >= 0
 // 2026-11-12: "very fast playthroughs where we speed it up loads and shoot through everything really quickly")
 let fast = if arg_of("fast") != "": max(1.0, string_to_float(arg_of("fast"))) else: 1.0
 let debug_line = has_s(args, "debug")
+// touch: played with a finger (the browser's page says so on a phone or a tablet, tools/web/shell.html). Every man
+// stays chosen and a tap is the order a right click gives; a finger dragged moves the view, two pinch to zoom (the
+// page turns that into the wheel). D-227: Dominic, 2026-11-29, on his phone: "Only real issue though is controls".
+let touch = has_s(args, "touch")
 let perf_log = has_s(args, "perf")                                                // perf: a line for every slow frame and every slow piece of work, for hunting stalls
 let show_cover = has_s(args, "cover")                                             // cover: a mark on each tile, the more solid the better it hides a man (#9), for a look
 hour_force = if arg_of("hour") != "": string_to_float(arg_of("hour")) else: -1.0  // hour:16.5: this place at that hour, for a look
@@ -2566,13 +2570,54 @@ def unit_at_screen(m:float2) -> int:
             best = i
     return best
 
-var esc_used = false  // Escape closed the packs this frame
+var esc_used = false     // Escape closed the packs this frame
+var touch_tap = false    // (touch) a finger went down and came up where it was: the order, this frame
+var touch_moved = false  // (touch) the finger down now has moved, or was on a sign: no order when it lifts
+var touch_prev = float2_0
+var cam_follow = true  // the view goes with the men till the player moves it
+var paused = false
 var drag_from = float2_0
 var dragging = false
 var last_click = -10.0
 
 def select_tick():
     let m = mouse_px()
+    touch_tap = false
+    if touch:
+        selected = filter(u_id) id: man_of(id) != nil
+        // (paused: any tap goes on, there being no Escape or Space on a phone and nothing to quit to in a browser)
+        if paused:
+            if gl.button("mouse1") == 1:
+                paused = false
+                dragging = true
+                touch_moved = true
+            return
+        if gl.button("mouse1") == 1:
+            dragging = true
+            drag_from = m
+            touch_prev = m
+            touch_moved = false
+            let sg = sign_under()
+            // (the two bars in the picture's top left corner: the pause)
+            if magnitude(m) < float(gl.window_size().y) * 0.11:
+                paused = true
+                touch_moved = true
+            elif sg >= 0:
+                sign_order(sg)
+                touch_moved = true
+            elif not men_in_view() and magnitude(m - men_mark()) < float(gl.window_size().y) * 0.09:
+                touch_moved = true
+        elif dragging and gl.button("mouse1") >= 1:
+            // (a finger that has gone a fiftieth of the picture's height is dragging the view; so is one of two)
+            if magnitude(m - drag_from) > float(gl.window_size().y) * 0.02 or gl.mousewheel_delta() != 0: touch_moved = true
+            if touch_moved and magnitude(m - drag_from) > float(gl.window_size().y) * 0.02:
+                cam -= (m - touch_prev) / zoom
+                cam_follow = false
+            touch_prev = m
+        elif dragging:
+            dragging = false
+            if not touch_moved: touch_tap = true
+        return
     if gl.button("mouse1") == 1 and not dragging:
         let sg = sign_under()
         if sg >= 0:
@@ -2688,7 +2733,7 @@ def order_tick():
     // (the right button is SDL's third, "mouse3", as Creel's own controls have it; on the Lobster this was first built
     // with it came as "mouse2", which is now the middle one, and a right click gave no order at all, Dominic
     // 2026-11-12: "I can select everyone, but I don't seem to... move anyone". Either gives the order.)
-    if gl.button("mouse3") != 1 and gl.button("mouse2") != 1: return
+    if gl.button("mouse3") != 1 and gl.button("mouse2") != 1 and not touch_tap: return
     let ids = filter(selected) id: index_of(id) >= 0
     if not ids.length: return
     march_off(ids)
@@ -2845,7 +2890,6 @@ def cam_keep():
     let c = float2 { clamp(t.x, rim, float(W * 1000) - rim), clamp(t.y, rim, float(H * 1000) - rim) }
     if c != t: cam += iso(c.x, c.y) - iso(t.x, t.y)
 
-var cam_follow = true  // the view goes with the men till the player moves it
 var cam_mark = 0.0
 
 def camera_tick(with_men:bool):
@@ -2858,7 +2902,7 @@ def camera_tick(with_men:bool):
     if gl.button("up") >= 1 or gl.button("w") >= 1: d.y -= 1.0
     if gl.button("down") >= 1 or gl.button("s") >= 1: d.y += 1.0
     let inside = m.x > 0.0 and m.y > 0.0 and m.x < ws.x and m.y < ws.y
-    if inside and not capture and gl.window_focused():
+    if inside and not capture and gl.window_focused() and not touch:
         // (not while a box is being dragged: one that ended at the screen's edge slid the view a screen away)
         if not (dragging and magnitude(m - drag_from) > 6.0):
             if m.x <= 3.0: d.x -= 1.0
@@ -2870,7 +2914,7 @@ def camera_tick(with_men:bool):
     // eases after them as they near its edge, so they stay in the middle part of it. Moving the view by hand lets go
     // of them till the next order or Tab. ("The view does not follow the men ... every order needed Tab or the arrow
     // keys first", the sixth and seventh first-time plays, 2026-11-24.)
-    if d != float2_0: cam_follow = false
+    if d != float2_0 or (touch and dragging and touch_moved): cam_follow = false
     elif mark_t != cam_mark or gl.button("tab") == 1: cam_follow = true
     cam_mark = mark_t
     if cam_follow and with_men and not dragging:
@@ -3335,7 +3379,7 @@ def tour_tick():
 
 fatal(gl.window("Smyana", 1600, 900, window_flags(false, not capture and not has_s(args, "windowed"))))
 fatal(gl.load_materials(SPRITE_SHADERS, true))
-fatal(gl.load_materials(TERRAIN_SHADERS, true))
+fatal(gl.load_materials(terrain_shaders(), true))
 fatal(gl.load_materials(cliff_shaders(), true))
 fatal(gl.load_materials(ATMO_SHADERS, true))
 // (a hill's near edge in the shade buffer, over what stood behind it: the ground's own shade there, kept by Creel's
@@ -3647,7 +3691,6 @@ var letter = []::string
 var letter_loaded = false
 var walk_line = ""  // under the letter: the hours of the walk and when the men come in
 var acc = 0.0
-var paused = false
 var pause_hover = -1  // which of the two words under "Paused" the mouse is on: 0 Resume, 1 Quit
 var frame_no = 0
 var shot_taken = false
@@ -3963,7 +4006,7 @@ def hide_tick():
 def tip_once(key:string, text:string):
     if (find(said): _ == key) >= 0 or seen_s < tip_until or hint_stage < 3: return
     said.push(key)
-    tip = text
+    tip = touch_words(text)
     tip_until = seen_s + 12.0
 
 // Whether game the player can see has taken fright (not a herd over the hill: "They are away" was said three times of
@@ -4253,13 +4296,19 @@ def guide_tick():
     if hint_stage == 0 and chosen_men().length > 1: hint_stage = 1
     // Tab, or a click on the men's mark: the view goes to them
     if gl.button("tab") == 1: cam = men_centre()
-    if not men_in_view() and gl.button("mouse1") == 1 and magnitude(mouse_px() - men_mark()) < float(gl.window_size().y) * 0.05:
+    if not men_in_view() and gl.button("mouse1") == 1 and magnitude(mouse_px() - men_mark()) < float(gl.window_size().y) * (if touch: 0.09 else: 0.05):
         // (and it chooses them all: Dominic, playing, 2026-11-29, "clicking on 'the men' icon, should select them all
         // for free, not just look at them")
         cam = men_centre()
         selected = filter(u_id) id: man_of(id) != nil
 
-def shaded_text(t:string, at:float2, a:float):
+// The words for a finger where they were written for a mouse.
+def touch_words(t:string) -> string:
+    if not touch: return t
+    return replace_string(replace_string(replace_string(t, "Right click", "Tap"), "The pointer changes over what the men can use. Tap it.", "Tap what the men can use: fruit, game, a hut."), "Tab brings the view back to the men", "Drag to look round, pinch to zoom")
+
+def shaded_text(t_in:string, at:float2, a:float):
+    let t = touch_words(t_in)
     for([ 1.0, 0.0 ]) shade:
         gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.7 * a } else: float4 { 0.97, 0.93, 0.82, a }):
             gl.translate(floor(at + float2 { shade, shade })): gl.text(t)
@@ -4518,6 +4567,10 @@ def draw_guide(dt:float):
     let ws = float(gl.window_size())
     gl.set_shader("color")
     gl.set_font_name("../data/fonts/OldStandard/OldStandard-Regular.ttf")
+    if touch and not paused:
+        // (the pause, for a finger: two faint bars in the corner)
+        for(2) n:
+            gl.color(float4 { 0.97, 0.93, 0.82, 0.45 }): gl.translate(float2 { ws.y * (0.035 + 0.018 * float(n)), ws.y * 0.035 }): gl.rect(float2 { ws.y * 0.008, ws.y * 0.035 })
     if paused:
         veil(0.3)
         gl.set_shader("color")
@@ -4528,7 +4581,7 @@ def draw_guide(dt:float):
         // In a browser there is nothing to quit to)
         gl.set_font_size(int(ws.y / 30.0))
         pause_hover = -1
-        for(if has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
+        for(if touch: [ "Tap to go on" ] elif has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
             let tw = float(gl.text_size(word).x)
             let at = float2 { ws.x / 2.0 - tw / 2.0, ws.y * (0.5 + 0.07 * float(n)) }
             let m = mouse_px()
@@ -4539,7 +4592,7 @@ def draw_guide(dt:float):
     if hint_stage < 3 and menu_alpha <= 0.0:
         hint_t += dt
         gl.set_font_size(int(ws.y / 40.0))
-        let l = if hint_stage == 0: "Drag across the men to choose them" elif hint_stage == 1: "Right click to send them" else: "Tab brings the view back to the men"
+        let l = if hint_stage == 0 and touch: "Tap where the men should go" elif hint_stage == 0: "Drag across the men to choose them" elif hint_stage == 1: "Right click to send them" else: "Tab brings the view back to the men"
         let w = float(gl.text_size(l).x)
         shaded_text(l, float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.9 }, clamp(hint_t - 1.0, 0.0, 1.0) * 0.8)
     if hint_stage >= 3 and seen_s < tip_until:
@@ -4755,7 +4808,7 @@ while gl.frame():
             for(u_id) id, i: send_men([ id ], u_x[i], u_y[i])
             set_phase("play")
     elif gl.button("space") == 1: paused = not paused
-    if phase == "play" and paused and gl.button("mouse1") == 1:
+    if phase == "play" and paused and gl.button("mouse1") == 1 and not touch:
         if pause_hover == 1: break
         if pause_hover == 0: paused = false
     if phase == "menu" or phase == "play" or phase == "arriving" or phase == "leaving" or phase == "home" or phase == "after":

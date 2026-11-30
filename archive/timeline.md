@@ -301,3 +301,4 @@ One line per moment worth remembering. Newest at the bottom.
 - 2026-11-29: a ring over the fire for the evening and the night (D-219). Dominic: ship as a browser build plus a Mac download; a workflow builds the browser zip (D-220).
 - 2026-11-29, late: Dominic plays on and sends eight more notes. No more felling (D-221), one camp for everyone (D-222), three times the things to find with a glint on them (D-223), the gate counts its men and cannot hold the band for ever (D-224), a pause on Escape, the men icon chooses them, a click closes the pack (D-225).
 - 2026-11-29, late: Dominic: there is no team, it is just him. The README and the credits say so now.
+- 2026-11-29, late: Dominic tries the browser build on his phone. Touch play: a tap is the order, a drag moves the view, a pinch zooms; and a guess at the dotted ground (D-227).

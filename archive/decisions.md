@@ -1728,3 +1728,17 @@ first sound. Now they are decoded where the picture is stopped anyway: the dange
 fire's song, the menu's and the beds at the start, and each season's calm tracks behind the letter into a place, with
 the next season's. Not measured on his machine: no sound device here. A `perf` argument logs every frame slower than
 40 ms and which part of it was slow, for hunting the rest.
+
+## D-227: played with a finger: a tap is the order (2026-11-29)
+
+Dominic, on his phone with the browser build: "Seems were extremely close to mobile support since browser their works
+almost perfectly. Some artifacts on ground textures. Only real issue though is controls. What's best option?"
+Claude's answer, which he was told and which is built: on a phone or a tablet every man stays chosen and a tap is
+the order a right click gives (walk, gather, shoot, camp in a hut, mend); a finger dragged moves the view; two
+fingers pinch to zoom; the signs are tapped. No new buttons on the picture. The page (`tools/web/shell.html`) sees a
+touch screen and starts the game with `touch` (`?touch` and `?mouse` force it either way); the pinch is turned into
+the wheel there. The words on the screen say "Tap" where they said "Right click". Not built: choosing only some of
+the men with a finger. (A pause was added the same night: two faint bars in the top left corner, and any tap goes on.) The desktop is unchanged.
+The dotted ground: Claude's guess is the dither's table, an array made inside the shader and read by a worked-out
+index, which phone graphics chips' compilers are known to get wrong; the game now gives Creel's terrain shaders the
+same sixteen numbers worked out by sums (`terrain_shaders` in `src/smyana/cliff.lobster`). Not seen on a phone yet.

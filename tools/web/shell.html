@@ -6,7 +6,7 @@
 <title>Смяна (Smyana)</title>
 <style>
   html, body { margin: 0; height: 100%; background: #080706; overflow: hidden; }
-  #canvas { position: absolute; inset: 0; margin: auto; display: block; outline: none;
+  #canvas { position: absolute; inset: 0; margin: auto; display: block; outline: none; touch-action: none;
             width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); }
   #load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
           justify-content: center; color: #d8ccb0; font: 20px Georgia, serif; gap: 14px; }
@@ -26,10 +26,28 @@
     var ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return ratio; }, configurable: true }); } catch (e) {}
   }
+  // A phone or a tablet: the game is told ("touch": a tap is the order, a drag moves the view), and two fingers
+  // pinching are turned into the wheel, which is the game's zoom. ?touch and ?mouse say which by hand.
+  var Q = location.hash + location.search;
+  var TOUCH = /touch/.test(Q) || (!/mouse/.test(Q) && navigator.maxTouchPoints > 0 && window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  if (TOUCH) {
+    var cv = document.getElementById('canvas'), pinch = 0;
+    var apart = function (e) { return Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); };
+    cv.addEventListener('touchstart', function (e) { if (e.touches.length === 2) pinch = apart(e); }, { passive: true });
+    cv.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 2 || !pinch) return;
+      var d = apart(e), step = Math.max(40, innerHeight * 0.12);
+      if (Math.abs(d - pinch) < step) return;
+      var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      cv.dispatchEvent(new WheelEvent('wheel', { deltaY: d > pinch ? -100 : 100, deltaMode: 0, clientX: mx, clientY: my, bubbles: true, cancelable: true }));
+      pinch = d;
+    }, { passive: true });
+    cv.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = 0; }, { passive: true });
+  }
   var Module = {
     canvas: document.getElementById('canvas'),
     // "web": the game knows it is in a browser (no Quit, the tree key from baked/); ?args=... adds the game's own.
-    arguments: ['web'].concat((new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean)),
+    arguments: ['web'].concat(TOUCH ? ['touch'] : []).concat((new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean)),
     // The settings (volumes, the HUD's size) live in the browser's own memory between visits: the game's files are
     // in memory and gone on a reload, so settings.txt is put back before it starts and saved whenever it changes.
     preRun: [function () {
