@@ -304,3 +304,4 @@ One line per moment worth remembering. Newest at the bottom.
 - 2026-11-29, late: Dominic tries the browser build on his phone. Touch play: a tap is the order, a drag moves the view, a pinch zooms; and a guess at the dotted ground (D-227).
 - 2026-12-01: Dominic's notes of the day before: a mark where each group is heading (D-228), no selection box under a finger, the dotted ground on phones traced to 16-bit whole numbers in the shader (D-229), and a workflow that puts the game out on itch.io when a tag is pushed (D-230).
 - 2026-12-01: Dominic pushes the tag v1.0.0. Both builds are made; the push to itch.io stops because the page's name was set as a secret and the workflow looked for a variable. It takes either now.
+- 2026-12-01: Dominic, playing: a butchered deer still offered the knife, and the men should kneel at their work. A cut carcass is spent (D-231); the men kneel to butcher, pick, mend and study (D-232).

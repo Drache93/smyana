@@ -15,7 +15,7 @@ let MEN_SIZE = 0.73
 let MEN_RES = vx_VOX_RES / MEN_SIZE * 1.15
 let MEN_DRAW_K = 1.1 / MEN_RES  // art px a baked px
 let BEAST_DRAW_K = 1.1 / vx_RES
-let MEN_BAKE = "men 4"  // (raise the number when the bake changes: the saved sheets are made again)
+let MEN_BAKE = "men 5"  // (raise the number when the bake changes: the saved sheets are made again)
 
 // The poses past the walk (data/voxel/gear.json has the holds): the rifle brought up and fired (its kick), held aimed,
 // and the reload's two, the rifle stood upright and the rod up, then down the barrel.
@@ -23,8 +23,9 @@ let POSE_FIRE = MEN_STEPS + 1
 let POSE_AIM = MEN_STEPS + 2
 let POSE_RAM_UP = MEN_STEPS + 3
 let POSE_RAM_DOWN = MEN_STEPS + 4
-let POSE_DOWN = MEN_STEPS + 5  // fallen: lying on his back where he was hit (smyana/threats.lobster)
-let MEN_POSES = MEN_STEPS + 6
+let POSE_DOWN = MEN_STEPS + 5   // fallen: lying on his back where he was hit (smyana/threats.lobster)
+let POSE_KNEEL = MEN_STEPS + 6  // down on his knees at his work: the knife, the picking, the mending, the drain
+let MEN_POSES = MEN_STEPS + 7
 let men_looks = []::vx_unit_def
 var men_bake_s = 0.0  // how long the bake took (0: read from baked/)
 
@@ -54,7 +55,7 @@ def bake_look(look:int, key:string, between):
         vx_act = if pose == POSE_FIRE or pose == POSE_AIM: "attack" else: ""
         u.gear = if pose == POSE_RAM_UP: [ "rifle_up", "ram_high" ] elif pose == POSE_RAM_DOWN: [ "rifle_up", "ram_low" ] else: [ "rifle" ]
         let ph = if pose == POSE_FIRE: 0.0 elif pose == POSE_AIM: 0.6 * 360.0 elif pose == 0 or pose > MEN_STEPS: 0.0 else: float(pose - 1) * 360.0 / float(MEN_STEPS)
-        let parts = if pose == POSE_DOWN: map(vx_unit_prims(u, 0.0)) q: vx_lying(q) else: vx_unit_prims(u, ph)
+        let parts = if pose == POSE_DOWN: map(vx_unit_prims(u, 0.0)) q: vx_lying(q) elif pose == POSE_KNEEL: map(vx_unit_prims(u, 0.0)) q: vx_kneeling(q) else: vx_unit_prims(u, ph)
         let sh = vx_fill(parts, vx_size_of(u), false)
         for(8) facing:
             let cell = vx_cell(sh, facing)
@@ -75,6 +76,28 @@ def vx_lying(q:vx_prim) -> vx_prim:
     def turn(v:float3) -> float3: return float3 { v.x, -v.z, v.y }
     def at(v:float3) -> float3: return float3 { v.x, 18.0 - v.z, v.y }
     return vx_prim { at(q.a), at(q.b), q.ra, q.rb, q.mat, q.hard, q.disc, q.box, model: q.model, mx: turn(q.mx), mz: turn(q.mz) }
+
+// A part of him down on both knees (Dominic, 2026-12-01: "Lets get a quick animation in also, nothing complex - maybe
+// just kneeling, that we use for all the interactions that make sense?"): what is below the knee laid back along the
+// ground, the rest let down onto it, and what is above the hips bent forward over the work. Each part is moved whole,
+// by where its middle is.
+let KNEE_Z = 11.4
+let HIP_Z = 21.0
+let KNEEL_LEAN = 22.0
+
+def vx_kneeling(q:vx_prim) -> vx_prim:
+    let mid = (q.a + q.b) * 0.5
+    if mid.z < KNEE_Z:
+        def turn(v:float3) -> float3: return float3 { v.x, v.z, -v.y }
+        def at(v:float3) -> float3: return float3 { v.x, v.z - KNEE_Z, 2.0 - v.y }
+        return vx_prim { at(q.a), at(q.b), q.ra, q.rb, q.mat, q.hard, q.disc, q.box, model: q.model, mx: turn(q.mx), mz: turn(q.mz) }
+    let down = float3 { 0.0, 0.0, 2.0 - KNEE_Z }
+    if mid.z < HIP_Z: return vx_prim { q.a + down, q.b + down, q.ra, q.rb, q.mat, q.hard, q.disc, q.box, model: q.model, mx: q.mx, mz: q.mz }
+    let c = cos(KNEEL_LEAN)
+    let sn = sin(KNEEL_LEAN)
+    def lean(v:float3) -> float3: return float3 { v.x, v.y * c + v.z * sn, v.z * c - v.y * sn }
+    def over(v:float3) -> float3: return lean(v - float3 { 0.0, 0.0, HIP_Z }) + float3 { 0.0, 0.0, HIP_Z } + down
+    return vx_prim { over(q.a), over(q.b), q.ra, q.rb, q.mat, q.hard, q.disc, q.box, model: q.model, mx: lean(q.mx), mz: lean(q.mz) }
 
 // The men's .vox files, as text: part of the bake's key, so a changed man is baked again.
 def men_vox_text() -> string:

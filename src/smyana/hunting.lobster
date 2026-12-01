@@ -31,6 +31,7 @@ class Carcass:
     y:int
     meat:int
     hides:int
+    cut:bool = false  // a man has taken his share off it
 
 class Butcher:
     id:int         // the man
@@ -341,10 +342,19 @@ def hunt_tick():
                     m.food += take
                     cc.meat -= take
                     meat_taken += take
+                    if take > 0: cc.cut = true
                     if cc.hides > 0 and pack_room(m) >= 1:
                         m.wares.push(WARE_HIDES)
                         cc.hides--
+                        cc.cut = true
                     false
+    // (cut, and nobody at it or on his way: what is left is left. Dominic, 2026-12-01: "after butchering a dear, it
+    // still shows the dagger icon over it, so looks like i can do more with it". There was more on it, for men with
+    // room in their packs, but nothing said so, and a second order to men with full packs did nothing.)
+    for(carcasses) cc:
+        if cc.cut and not (exists(butchers) b: b.uid == cc.uid):
+            cc.meat = 0
+            cc.hides = 0
     // (picked clean: it is gone from the ground)
     let gone = filter(carcasses) cc: cc.meat + cc.hides <= 0
     if gone.length:
