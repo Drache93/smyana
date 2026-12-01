@@ -30,6 +30,8 @@
   // pinching are turned into the wheel, which is the game's zoom. ?touch and ?mouse say which by hand.
   var Q = location.hash + location.search;
   var TOUCH = /touch/.test(Q) || (!/mouse/.test(Q) && navigator.maxTouchPoints > 0 && window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  // Bulgarian words (D-235): ?bg, or a browser set to Bulgarian; ?en keeps English.
+  var BG = /(^|[?&#])bg\b/.test(Q) || (!/(^|[?&#])en\b/.test(Q) && /^bg/i.test(navigator.language || ''));
   if (TOUCH) {
     var cv = document.getElementById('canvas'), pinch = 0;
     var apart = function (e) { return Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); };
@@ -77,7 +79,7 @@
   var Module = {
     canvas: document.getElementById('canvas'),
     // "web": the game knows it is in a browser (no Quit, the tree key from baked/); ?args=... adds the game's own.
-    arguments: ['web'].concat(TOUCH ? ['touch'] : []).concat((new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean)),
+    arguments: ['web'].concat(TOUCH ? ['touch'] : []).concat(BG ? ['lang:bg'] : []).concat((new URLSearchParams(location.search).get('args') || '').split(' ').filter(Boolean)),
     // The settings (volumes, the HUD's size) live in the browser's own memory between visits: the game's files are
     // in memory and gone on a reload, so settings.txt is put back before it starts and saved whenever it changes.
     preRun: [function () {
