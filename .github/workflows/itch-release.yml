@@ -6,6 +6,7 @@
 # It needs two things set in the repository's settings (Settings, Secrets and variables, Actions):
 #   a secret   BUTLER_API_KEY   an itch.io API key (https://itch.io/user/settings/api-keys, "Generate new API key")
 #   a variable ITCH_GAME        the page as user/game, e.g. drache93/smyana (the two last parts of the page's address)
+#                               (set as a secret it works as well: the first run, 2026-12-01, found it there)
 # The page must exist on itch.io first. After the first push, on the page's "Edit game", tick "This file will be
 # played in the browser" on the html5 file once; butler keeps it ticked from then on.
 name: Itch release
@@ -25,13 +26,13 @@ jobs:
     timeout-minutes: 20
     env:
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-      ITCH_GAME: ${{ vars.ITCH_GAME }}
+      ITCH_GAME: ${{ vars.ITCH_GAME || secrets.ITCH_GAME }}
       VERSION: ${{ github.ref_name }}
     steps:
       - name: The key and the page are set
         run: |
           [ -n "$BUTLER_API_KEY" ] || { echo "::error::The secret BUTLER_API_KEY is not set"; exit 1; }
-          [ -n "$ITCH_GAME" ] || { echo "::error::The variable ITCH_GAME is not set (user/game)"; exit 1; }
+          [ -n "$ITCH_GAME" ] || { echo "::error::ITCH_GAME is not set, as a variable or a secret (user/game)"; exit 1; }
       - uses: actions/download-artifact@v4
         with:
           name: Smyana-web
