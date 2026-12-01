@@ -128,6 +128,16 @@ def men_centre() -> float2:
             n++
     return if n: sum / float(n) else: cam
 
+// The middle of the men given the last order (all of them when none were chosen), for the view to go with.
+def group_centre(ids:[int]) -> float2:
+    var sum = float2_0
+    var n = 0
+    for(u_x.length) i:
+        if man_of(u_id[i]) and (not ids.length or exists(ids) id: id == u_id[i]):
+            sum += gp(float(u_x[i]), float(u_y[i]))
+            n++
+    return if n: sum / float(n) else: men_centre()
+
 // ------------------------------------------------------------------ what the view remembers of a place
 
 class Prop:
@@ -2923,6 +2933,7 @@ def cam_keep():
     if c != t: cam += iso(c.x, c.y) - iso(t.x, t.y)
 
 var cam_mark = 0.0
+var cam_group = []::int  // the men the view goes with: those given the last order (D-234)
 
 def camera_tick(with_men:bool):
     let ws = float(gl.window_size())
@@ -2947,10 +2958,14 @@ def camera_tick(with_men:bool):
     // of them till the next order or Tab. ("The view does not follow the men ... every order needed Tab or the arrow
     // keys first", the sixth and seventh first-time plays, 2026-11-24.)
     if d != float2_0 or (touch and dragging and touch_moved): cam_follow = false
-    elif mark_t != cam_mark or gl.button("tab") == 1: cam_follow = true
+    elif mark_t != cam_mark or gl.button("tab") == 1:
+        cam_follow = true
+        // (with the men given the order, not the whole band: four sent after a deer had the view pulled back to the
+        // other sixteen at every right click, Dominic 2026-12-01. Tab is all of them.)
+        cam_group = if gl.button("tab") == 1: []::int else: copy(selected)
     cam_mark = mark_t
     if cam_follow and with_men and not dragging:
-        let s = to_screen(men_centre())
+        let s = to_screen(group_centre(cam_group))
         let lo = ws * float2 { 0.32, 0.3 }
         let hi = ws * float2 { 0.68, 0.62 }
         let off = float2 { (if s.x < lo.x: s.x - lo.x elif s.x > hi.x: s.x - hi.x else: 0.0), (if s.y < lo.y: s.y - lo.y elif s.y > hi.y: s.y - hi.y else: 0.0) }

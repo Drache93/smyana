@@ -306,3 +306,4 @@ One line per moment worth remembering. Newest at the bottom.
 - 2026-12-01: Dominic pushes the tag v1.0.0. Both builds are made; the push to itch.io stops because the page's name was set as a secret and the workflow looked for a variable. It takes either now.
 - 2026-12-01: Dominic, playing: a butchered deer still offered the knife, and the men should kneel at their work. A cut carcass is spent (D-231); the men kneel to butcher, pick, mend and study (D-232).
 - 2026-12-01: Dominic, in the browser: the zoom stuck far out. A trackpad's small scrolls each counted as a step out; the page now passes the game whole steps (D-233).
+- 2026-12-01: Dominic: every order pulled the view back to the whole band. It goes with the men given the order now (D-234).
