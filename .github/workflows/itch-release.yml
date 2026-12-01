@@ -1,0 +1,54 @@
+# Puts Smyana out on itch.io with butler (https://itch.io/docs/butler/) when a tag is pushed by hand (Dominic,
+# 2026-11-30: "We need ci, where we manually push a tag and it goes out"):
+#   git tag v1.0.0 && git push origin v1.0.0
+# It builds the browser version and the macOS download from the tagged commit (the two build workflows), then pushes
+# them to the game's page: the browser zip on the channel "html5", the Mac zip on "mac", the tag as the version.
+# It needs two things set in the repository's settings (Settings, Secrets and variables, Actions):
+#   a secret   BUTLER_API_KEY   an itch.io API key (https://itch.io/user/settings/api-keys, "Generate new API key")
+#   a variable ITCH_GAME        the page as user/game, e.g. drache93/smyana (the two last parts of the page's address)
+# The page must exist on itch.io first. After the first push, on the page's "Edit game", tick "This file will be
+# played in the browser" on the html5 file once; butler keeps it ticked from then on.
+name: Itch release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  web:
+    uses: ./.github/workflows/web-build.yml
+  macos:
+    uses: ./.github/workflows/macos-build.yml
+  publish:
+    needs: [web, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_GAME: ${{ vars.ITCH_GAME }}
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - name: The key and the page are set
+        run: |
+          [ -n "$BUTLER_API_KEY" ] || { echo "::error::The secret BUTLER_API_KEY is not set"; exit 1; }
+          [ -n "$ITCH_GAME" ] || { echo "::error::The variable ITCH_GAME is not set (user/game)"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          name: Smyana-web
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: Smyana-macos
+          path: out
+      - name: Butler
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" -V
+      - name: Push the browser version
+        run: |
+          "$RUNNER_TEMP/butler/butler" push out/smyana-web.zip "$ITCH_GAME:html5" --userversion "${VERSION#v}"
+      - name: Push the macOS download
+        run: |
+          "$RUNNER_TEMP/butler/butler" push out/Smyana-macos.zip "$ITCH_GAME:mac" --userversion "${VERSION#v}"

@@ -1210,6 +1210,16 @@ def draw_ring(p:float2, r:float, col:float4):
 var mark_at = float2_0  // where the last order pointed (art px), and when
 var mark_t = -10.0
 
+// Where a group of men sent somewhere is heading (Dominic, 2026-11-30: "Need a simple marker for where people are
+// heading to - one for a group. If I select 4 people and send somewhere else I see one for them."): one mark for the
+// men of one order, there till they stop.
+class Heading:
+    ids:[int]
+    at:float2
+    t:float
+
+var headings:[Heading] = []
+
 def draw_rings(alpha:float):
     ui_batch():
         for(selected) id:
@@ -1219,6 +1229,14 @@ def draw_rings(alpha:float):
                 draw_ring(gp(float(px) + float(u_x[i] - px) * alpha, float(py) + float(u_y[i] - py) * alpha), 9.0, float4 { 0.95, 0.91, 0.79, 0.85 })
         let since = seen_s - mark_t
         if since < 0.7: draw_ring(mark_at, 6.0 + since * 14.0, float4 { 0.95, 0.91, 0.79, 0.8 * (1.0 - since / 0.7) })
+        // (where each group sent somewhere is heading: a small ring and a staff with a pennant, till they get there)
+        for(headings) h:
+            let col = float4 { 0.95, 0.91, 0.79, 0.75 * clamp((seen_s - h.t) / 0.5, 0.0, 1.0) }
+            let top = h.at - float2 { 0.0, 20.0 }
+            draw_ring(h.at, 6.0, col)
+            ui_line(h.at, top, 1.6, col)
+            ui_line(top, top + float2 { 9.0, 3.5 }, 1.6, col)
+            ui_line(top + float2 { 9.0, 3.5 }, top + float2 { 0.0, 7.0 }, 1.6, col)
 
 def draw_world(alpha:float):
     atlas_pack()
@@ -3737,6 +3755,7 @@ def set_phase(p:string):
 // The next place set up, behind the letter: the world, then the view's part (its ground, this season's crowns).
 def load_next():
     let t0 = seconds_elapsed()
+    headings = []
     trees_bake_s = 0.0
     route_arrive(leave_edge)
     view_enter(): pass()
@@ -4270,6 +4289,10 @@ def guide_tick():
     if mark_t != order_seen:
         order_seen = mark_t
         order_ids = filter(selected) id: man_of(id) != nil and index_of(id) >= 0
+        // (their mark: these men are in no other group now)
+        for(headings) h: h.ids = filter(h.ids) id: (find(order_ids) o: o == id) < 0
+        headings = filter(headings) h: h.ids.length > 0
+        if order_ids.length: headings.push(Heading { copy(order_ids), mark_at, seen_s })
         order_tick_no = tick
         order_from = float2_0
         for(order_ids) id: order_from += float2 { float(u_x[index_of(id)]), float(u_y[index_of(id)]) } / float(order_ids.length)
@@ -4293,6 +4316,10 @@ def guide_tick():
             said.remove_obj("no way")
             one_says("no way", say_cfg("no_way"), 0)
         order_ids = []
+    // (a group's mark goes when its men have stopped, or are gone)
+    headings = filter(headings) h:
+        h.ids = filter(h.ids) id: index_of(id) >= 0
+        h.ids.length > 0 and (seen_s - h.t < 2.0 or (exists(h.ids) id: u_moving[index_of(id)] == 1))
     if hint_stage == 0 and chosen_men().length > 1: hint_stage = 1
     // Tab, or a click on the men's mark: the view goes to them
     if gl.button("tab") == 1: cam = men_centre()
@@ -5029,7 +5056,7 @@ while gl.frame():
         else:
             draw_world(acc / 0.05)
             draw_breaths()
-            if dragging and magnitude(mouse_px() - drag_from) > 6.0:
+            if dragging and not touch and magnitude(mouse_px() - drag_from) > 6.0:
                 let a = drag_from
                 let b = mouse_px()
                 ui_batch():

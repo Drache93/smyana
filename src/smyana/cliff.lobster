@@ -16,6 +16,12 @@ def terrain_shaders() -> string:
     assert find_string(TERRAIN_SHADERS, from_line) >= 0 and find_string(TERRAIN_SHADERS, k_line) >= 0
     var t = replace_string(TERRAIN_SHADERS, from_line, "int bx = ap.x & 3; int by = ap.y & 3; int bq = bx ^ by;")
     t = replace_string(t, k_line, "")
+    // (and whole numbers at full width. Dominic's phone, 2026-11-30, after the change above: "we still have the
+    // texture issue". The dots were not the dither: they stand one to every 5 art px, the cell of a ground stone. A
+    // pixel shader's whole numbers are 16 bits wide on some phone chips unless it asks for more, the numbers behind
+    // the ground's scatter (`hs`) need 32, and with 16 every cell's number comes out 0 and every cell gets a stone.)
+    assert find_string(t, "PIXELFUNCTIONS\n") >= 0
+    t = replace_string(t, "PIXELFUNCTIONS\n", "PIXELFUNCTIONS\n    precision highp int;\n")
     return replace_string(t, "return BAYER[k] / 16.0 - 0.5;", "return float((bq & 1) * 8 + (by & 1) * 4 + (bq & 2) + (by >> 1)) / 16.0 - 0.5;")
 
 def cliff_shaders() -> string:
