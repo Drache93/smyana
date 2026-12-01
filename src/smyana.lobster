@@ -71,6 +71,8 @@ let debug_line = has_s(args, "debug")
 // stays chosen and a tap is the order a right click gives; a finger dragged moves the view, two pinch to zoom (the
 // page turns that into the wheel). D-227: Dominic, 2026-11-29, on his phone: "Only real issue though is controls".
 let touch = has_s(args, "touch")
+// (the language the words start in, "lang:bg": the browser's page passes it for a Bulgarian browser or ?bg. D-235)
+if arg_of("lang") == "bg": lang = "bg"
 let kneel_all = has_s(args, "kneel")                                              // (for a picture: every man on his knees)
 let perf_log = has_s(args, "perf")                                                // perf: a line for every slow frame and every slow piece of work, for hunting stalls
 let show_cover = has_s(args, "cover")                                             // cover: a mark on each tile, the more solid the better it hides a man (#9), for a look
@@ -1993,9 +1995,9 @@ def draw_lines(texts:[string], t:float, size:int):
     for(texts) l, n:
         let a = clamp((t - 0.6 - float(n) * 1.4) / 1.2, 0.0, 1.0)
         if a > 0.0:
-            let w = float(gl.text_size(l).x)
+            let w = float(gl.text_size(tr(l)).x)
             gl.color(float4 { 0.93, 0.89, 0.78, a }):
-                gl.translate(float2 { floor(ws.x / 2.0 - min(w, ws.x * 0.7) / 2.0), floor(y) }): gl.text(l)
+                gl.translate(float2 { floor(ws.x / 2.0 - min(w, ws.x * 0.7) / 2.0), floor(y) }): gl.text(tr(l))
         y += gap
 
 // Above the click's words, from the letter's start: how long the walk to the next place is and when in the day the men
@@ -2015,9 +2017,9 @@ def draw_walk_words(l:string, t:float):
     gl.set_shader("color")
     gl.set_font_name(FONT)
     gl.set_font_size(int(ws.y / 44.0))
-    let w = float(gl.text_size(l).x)
+    let w = float(gl.text_size(tr(l)).x)
     gl.color(float4 { 0.93, 0.89, 0.78, clamp(t - 0.4, 0.0, 1.0) * 0.6 }):
-        gl.translate(float2 { floor(ws.x / 2.0 - w / 2.0), floor(ws.y * 0.8) }): gl.text(l)
+        gl.translate(float2 { floor(ws.x / 2.0 - w / 2.0), floor(ws.y * 0.8) }): gl.text(tr(l))
 
 // Under the letter, once the next place is ready: that a click goes on.
 def draw_go_on(t:float):
@@ -2026,9 +2028,9 @@ def draw_go_on(t:float):
     gl.set_font_name(FONT)
     gl.set_font_size(int(ws.y / 52.0))
     let l = "click to go on"
-    let w = float(gl.text_size(l).x)
+    let w = float(gl.text_size(tr(l)).x)
     gl.color(float4 { 0.93, 0.89, 0.78, clamp(t, 0.0, 1.0) * 0.45 }):
-        gl.translate(float2 { floor(ws.x / 2.0 - w / 2.0), floor(ws.y * 0.86) }): gl.text(l)
+        gl.translate(float2 { floor(ws.x / 2.0 - w / 2.0), floor(ws.y * 0.86) }): gl.text(tr(l))
 
 // The one panel left (docs/survival.md, #73): with one man chosen, his name and, under it, how he is in a few plain
 // words. Nothing for a group.
@@ -2042,16 +2044,16 @@ def draw_one_man():
     gl.set_font_name("../data/fonts/OldStandard/OldStandard-Regular.ttf")
     gl.set_font_size(size)
     gl.color(float4 { 0.93, 0.89, 0.78, 0.9 }):
-        gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 3.4) }): gl.text(m.name)
+        gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 3.4) }): gl.text(tr(m.name))
     gl.set_font_size(int(float(size) * 0.72))
     gl.color(float4 { 0.85, 0.81, 0.7, 0.75 }):
-        gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 1.9) }): gl.text(man_state(m))
+        gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 1.9) }): gl.text(tr(man_state(m)))
     // (and what mends it, while he is not in a camp. Dominic, playing, 2026-11-24: "the guys say they're tired and
     // hungry . What do i do next?")
     let i = index_of(m.uid)
     if (m.fed < 40000 or m.rested < 40000 or m.warm < 40000) and i >= 0 and camp_of(i) < 0:
         gl.color(float4 { 0.85, 0.81, 0.7, 0.6 }):
-            gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 0.95) }): gl.text("Make camp: a fire, a meal and sleep will mend it.")
+            gl.translate(float2 { floor(ws.y * 0.03), floor(ws.y - float(size) * 0.95) }): gl.text(tr("Make camp: a fire, a meal and sleep will mend it."))
 
 // ------------------------------------------------------------------ the order signs (Dominic, 2026-11-13: "teaching
 // them to press C is pretty bad. This is where we need a minimal level of UI somehow"; "The UI youve done i pretty bad.
@@ -2299,7 +2301,7 @@ def draw_signs():
             let at = float2 { b.x, b.y + b.z + 3.0 * k }
             for([ 1.0, 0.0 ]) shade:
                 gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.75 } else: float4 { 0.97, 0.93, 0.82, 1.0 }):
-                    gl.translate(at + float2 { shade, shade }): gl.text(word)
+                    gl.translate(at + float2 { shade, shade }): gl.text(tr(word))
     // (the bread: a loaf for each day it will last, the last of them grey when it is gone)
     let days = bread_days()
     if days <= 0: draw_loaf(loaves.x, loaves.y, k, true)
@@ -2313,10 +2315,10 @@ def draw_signs():
         let word = if days <= 0: "No food left" elif days == 1: "Food for a day" else: "Food for {days} days"
         gl.set_font_name("../data/fonts/OldStandard/OldStandard-Regular.ttf")
         gl.set_font_size(int(float(gl.window_size().y) / 46.0))
-        let at = float2 { min(loaves.x, float(gl.window_size().x) - float(gl.text_size(word).x) - 6.0), boxes[0].y + side + 3.0 * k }
+        let at = float2 { min(loaves.x, float(gl.window_size().x) - float(gl.text_size(tr(word)).x) - 6.0), boxes[0].y + side + 3.0 * k }
         for([ 1.0, 0.0 ]) shade:
             gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.75 } else: float4 { 0.97, 0.93, 0.82, 1.0 }):
-                gl.translate(at + float2 { shade, shade }): gl.text(word)
+                gl.translate(at + float2 { shade, shade }): gl.text(tr(word))
 
 // ------------------------------------------------------------------ on the march (Dominic, 2026-11-13: "long march they
 // should walk in a column not wide")
@@ -2489,7 +2491,7 @@ def draw_speech():
     for(speech) sp:
         let i = index_of(sp.id)
         let a = clamp((sp.until - now) / 0.6, 0.0, 1.0)
-        let tw = float(gl.text_size(sp.text))
+        let tw = float(gl.text_size(tr(sp.text)))
         let p0 = float(floor(to_screen(gp(float(u_x[i]), float(u_y[i])) - float2 { 0.0, 46.0 }) - float2 { tw.x / 2.0, tw.y }))
         // (kept on the screen: a man at its edge had his words cut to one letter, the sixth first-time play)
         var p = float2 { clamp(p0.x, 4.0, max(4.0, ws.x - tw.x - 4.0)), clamp(p0.y, 4.0, ws.y - tw.y - 4.0) }
@@ -2500,7 +2502,7 @@ def draw_speech():
         placed.push(float3 { p.x, p.y, tw.x })
         for([ 1.0, 0.0 ]) shade:
             gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.7 * a } else: float4 { 0.97, 0.93, 0.82, a }):
-                gl.translate(p + float2 { shade, shade }): gl.text(sp.text)
+                gl.translate(p + float2 { shade, shade }): gl.text(tr(sp.text))
 
 // A man's name by the pointer when it is on him.
 def draw_hover():
@@ -2520,7 +2522,7 @@ def draw_hover():
     for([ 1.0, 0.0 ]) shade:
         let o = float2 { shade, shade }
         gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.75 } else: float4 { 0.97, 0.93, 0.82, 1.0 }):
-            gl.translate(floor(p + o)): gl.text(label)
+            gl.translate(floor(p + o)): gl.text(tr(label))
 
 // ------------------------------------------------------------------ the menu (#86)
 // Dominic: "Game start is slow, we want very minimal loader. The game menu should show the village (once ready - just
@@ -2528,7 +2530,9 @@ def draw_hover():
 // loader is the game's name on the dark, and the menu is the same name over the wood, the men in it going about the
 // camp, with two words under it. Start, and the words fade off the game that is already running.
 
-let MENU_ITEMS = if has_s(args, "web"): [ "Start" ] else: [ "Start", "Quit" ]  // (a browser tab has nothing to quit to)
+// (a browser tab has nothing to quit to. The middle word switches the language, D-235: it is written in the language
+// it switches to)
+def menu_items() -> [string]: return if has_s(args, "web"): [ "Start", lang_other_word() ] else: [ "Start", lang_other_word(), "Quit" ]
 // Old Standard (SIL Open Font License, data/fonts/OldStandard/OFL.txt): a book face of the 19th century, made for
 // Cyrillic as well as Latin, for the name as the game's pictures write it, Смяна.
 let TITLE_FONT = "../data/fonts/OldStandard/OldStandard-Bold.ttf"
@@ -2548,12 +2552,12 @@ def draw_title(a:float, items:float) -> int:
     // (a dark edge round the letters, so they read over the light grass and the dark wood alike)
     def centred(t:string, y:float, size:int, col:float4) -> float2, float2:
         gl.set_font_size(size)
-        let w = float(gl.text_size(t))
+        let w = float(gl.text_size(tr(t)))
         let at = float2 { floor(ws.x / 2.0 - w.x / 2.0), floor(y) }
         let off = max(1.0, floor(float(size) / 40.0))
         gl.color(float4 { dark.x, dark.y, dark.z, dark.w * col.w / max(a, 0.001) }):
-            for([ float2 { -off, 0.0 }, float2 { off, 0.0 }, float2 { 0.0, -off }, float2 { off, off * 2.0 } ]) o: gl.translate(at + o): gl.text(t)
-        gl.color(col): gl.translate(at): gl.text(t)
+            for([ float2 { -off, 0.0 }, float2 { off, 0.0 }, float2 { 0.0, -off }, float2 { off, off * 2.0 } ]) o: gl.translate(at + o): gl.text(tr(t))
+        gl.color(col): gl.translate(at): gl.text(tr(t))
         return at, w
     gl.set_font_name(TITLE_FONT)
     centred("Смяна", ws.y * 0.12, int(ws.y / 6.5), ink)
@@ -2564,14 +2568,14 @@ def draw_title(a:float, items:float) -> int:
         let size = int(ws.y / 26.0)
         // (a band of shade behind the words: "Start" lay pale on the men themselves, the eleventh first-time play)
         let top = ws.y * 0.66 - float(size) * 0.6
-        let tall = float(MENU_ITEMS.length) * float(size) * 2.0 + float(size) * 0.4
+        let tall = float(menu_items().length) * float(size) * 2.0 + float(size) * 0.4
         for(6) k:
             let grow = float(k) * float(size) * 0.22
             gl.color(float4 { 0.02, 0.02, 0.015, 0.09 * items }): gl.translate(float2 { 0.0, top - grow }): gl.rect(float2 { ws.x, tall + grow * 2.0 })
-        for(MENU_ITEMS) t, i:
+        for(menu_items()) t, i:
             let y = ws.y * 0.66 + float(i) * float(size) * 2.0
             gl.set_font_size(size)
-            let w = float(gl.text_size(t))
+            let w = float(gl.text_size(tr(t)))
             let lo = float2 { ws.x / 2.0 - w.x / 2.0 - 12.0, y - 6.0 }
             let over = m.x >= lo.x and m.x <= lo.x + w.x + 24.0 and m.y >= lo.y and m.y <= lo.y + w.y + 12.0
             if over: hover = i
@@ -3738,7 +3742,7 @@ var letter = []::string
 var letter_loaded = false
 var walk_line = ""  // under the letter: the hours of the walk and when the men come in
 var acc = 0.0
-var pause_hover = -1  // which of the two words under "Paused" the mouse is on: 0 Resume, 1 Quit
+var pause_hover = -1  // which of the words under "Paused" the mouse is on: 0 Resume, 1 the language, 2 Quit
 var frame_no = 0
 var shot_taken = false
 
@@ -4367,7 +4371,7 @@ def shaded_text(t_in:string, at:float2, a:float):
     let t = touch_words(t_in)
     for([ 1.0, 0.0 ]) shade:
         gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.7 * a } else: float4 { 0.97, 0.93, 0.82, a }):
-            gl.translate(floor(at + float2 { shade, shade })): gl.text(t)
+            gl.translate(floor(at + float2 { shade, shade })): gl.text(tr(t))
 
 // How long the end's words take to come up (draw_lines' own pace).
 def end_read_s() -> float: return 0.6 + float(tally_lines().length) * 1.4 + 1.2
@@ -4392,7 +4396,7 @@ def draw_after(t:float):
     gl.set_shader("color")
     gl.set_font_name(FONT)
     gl.set_font_size(int(ws.y / 28.0))
-    let w = float(gl.text_size(texts[n]))
+    let w = float(gl.text_size(tr(texts[n])))
     let at = float2 { floor(ws.x / 2.0 - w.x / 2.0), floor(ws.y * 0.8) }
     for(6) k:
         let grow = float(k) * w.y * 0.16
@@ -4407,7 +4411,7 @@ def draw_after(t:float):
             gl.set_font_name(FONT)
             gl.set_font_size(int(ws.y / 36.0))
             let leave = "Click to leave"
-            shaded_text(leave, float2 { floor(ws.x / 2.0 - float(gl.text_size(leave).x) / 2.0), floor(ws.y * 0.9) }, clamp((fin - 5.0) / 2.0, 0.0, 0.8))
+            shaded_text(leave, float2 { floor(ws.x / 2.0 - float(gl.text_size(tr(leave)).x) / 2.0), floor(ws.y * 0.9) }, clamp((fin - 5.0) / 2.0, 0.0, 0.8))
 
 // The packs, open (D-186. Dominic, 2026-11-24: "we need to design a pack looking UI, not a plane box"): a torba, the
 // woven wool shoulder bag of the Rhodopes, drawn in the signs' own hand with its flap thrown back and its strap over
@@ -4555,7 +4559,7 @@ def draw_packs():
     let size = int(k * 7.5)
     gl.set_font_size(size)
     var wide = 0.0
-    for(words) t: wide = max(wide, float(gl.text_size(t).x))
+    for(words) t: wide = max(wide, float(gl.text_size(tr(t)).x))
     let row = 14.0
     let bw = max(96.0, ceiling(wide / k) + 34.0)  // the bag's width and height, art px
     let bh = 30.0 + row * float(pics.length)
@@ -4613,7 +4617,7 @@ def draw_packs():
         draw_pack_thing(if what < 0: -what - 1 else: what, at.x + 10.0 * k, at.y + (y + 1.0) * k, k)
         if what < 0: px(9.0, y, 12.0, 10.0, float4 { 0.84, 0.79, 0.66, 0.72 })
         gl.color(float4 { 0.17, 0.12, 0.08, if what < 0: 0.45 else: 1.0 }):
-            gl.translate(float2 { at.x + 24.0 * k, at.y + (y + 5.0) * k - float(size) * 0.62 }): gl.text(words[n])
+            gl.translate(float2 { at.x + 24.0 * k, at.y + (y + 5.0) * k - float(size) * 0.62 }): gl.text(tr(words[n]))
     // (and under the bag, how the packs are hidden)
     gl.set_font_size(int(ws.y / 44.0))
     shaded_text("Right click an old tree to hide the packs at its foot.", float2 { at.x, at.y + (bh + 11.0) * k }, 0.8)
@@ -4631,14 +4635,14 @@ def draw_guide(dt:float):
         veil(0.3)
         gl.set_shader("color")
         gl.set_font_size(int(ws.y / 22.0))
-        let w = float(gl.text_size("Paused").x)
+        let w = float(gl.text_size(tr("Paused")).x)
         shaded_text("Paused", float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.4 }, 0.95)
         // (and two words under it to click: Dominic, playing, 2026-11-29, "'esc' doesnt open menu to quit the game".
         // In a browser there is nothing to quit to)
         gl.set_font_size(int(ws.y / 30.0))
         pause_hover = -1
-        for(if touch: [ "Tap to go on" ] elif has_s(args, "web"): [ "Resume" ] else: [ "Resume", "Quit" ]) word, n:
-            let tw = float(gl.text_size(word).x)
+        for(if touch: [ "Tap to go on" ] elif has_s(args, "web"): [ "Resume", lang_other_word() ] else: [ "Resume", lang_other_word(), "Quit" ]) word, n:
+            let tw = float(gl.text_size(tr(word)).x)
             let at = float2 { ws.x / 2.0 - tw / 2.0, ws.y * (0.5 + 0.07 * float(n)) }
             let m = mouse_px()
             let over = m.x > at.x - 20.0 and m.x < at.x + tw + 20.0 and m.y > at.y - 6.0 and m.y < at.y + ws.y * 0.05
@@ -4649,11 +4653,11 @@ def draw_guide(dt:float):
         hint_t += dt
         gl.set_font_size(int(ws.y / 40.0))
         let l = if hint_stage == 0 and touch: "Tap where the men should go" elif hint_stage == 0: "Drag across the men to choose them" elif hint_stage == 1: "Right click to send them" else: "Tab brings the view back to the men"
-        let w = float(gl.text_size(l).x)
+        let w = float(gl.text_size(tr(l)).x)
         shaded_text(l, float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.9 }, clamp(hint_t - 1.0, 0.0, 1.0) * 0.8)
     if hint_stage >= 3 and seen_s < tip_until:
         gl.set_font_size(int(ws.y / 40.0))
-        let w = float(gl.text_size(tip).x)
+        let w = float(gl.text_size(tr(tip)).x)
         shaded_text(tip, float2 { ws.x / 2.0 - w / 2.0, ws.y * 0.9 }, clamp(min(seen_s - (tip_until - 12.0), tip_until - seen_s), 0.0, 1.0) * 0.85)
     if phase == "play":
         larder_tick()
@@ -4676,7 +4680,7 @@ def draw_guide(dt:float):
             gl.set_font_size(int(ws.y / 46.0))
             // (with men in the gate and not all of them: how many, so a man left behind is known of, D-224)
             let way_word = if gate_in > 0 and gate_in < gate_of: "{gate_in} of {gate_of} men here" else: "The way on"
-            let w = float(gl.text_size(way_word).x)
+            let w = float(gl.text_size(tr(way_word)).x)
             shaded_text(way_word, float2 { clamp(p.x - w / 2.0, 4.0, ws.x - w - 4.0), p.y + (if p.y > ws.y * 0.8: -r * 3.0 else: r * 1.4) }, a)
             gl.set_shader("color")
     if seen_s < find_until:
@@ -4695,7 +4699,7 @@ def draw_guide(dt:float):
             gl.color(float4 { 0.98, 0.82, 0.5, 0.9 * a }):
                 gl.line(p + float2 { cos(a0), sin(a0) } * r, p + float2 { cos(a0 + 30.0), sin(a0 + 30.0) } * r, 2.0)
         gl.set_font_size(int(ws.y / 50.0))
-        let w = float(gl.text_size(find_word).x)
+        let w = float(gl.text_size(tr(find_word)).x)
         shaded_text(find_word, float2 { clamp(p.x - w / 2.0, 4.0, ws.x - w - 4.0), p.y + (if p.y > ws.y * 0.8: -r * 3.4 else: r * 1.6) }, a * 0.9)
         gl.set_shader("color")
     if not men_in_view():
@@ -4711,7 +4715,7 @@ def draw_guide(dt:float):
         gl.color(float4 { 0.95, 0.91, 0.79, 0.9 }): gl.translate(floor(p - float2 { 2.0, 2.0 })): gl.rect(float2 { 4.0, 4.0 })
         if near:
             gl.set_font_size(int(ws.y / 46.0))
-            let w = float(gl.text_size("The men").x)
+            let w = float(gl.text_size(tr("The men")).x)
             shaded_text("The men", float2 { clamp(p.x - w / 2.0, 4.0, ws.x - w - 4.0), p.y + (if p.y > ws.y * 0.8: -r * 3.2 else: r * 1.4) }, 1.0)
 
 // ------------------------------------------------------------------ the forest's sound, from what is on the screen
@@ -4858,14 +4862,16 @@ while gl.frame():
         menu_mill(dt)
         menu_camera(dt)
         let go = (menu_hover == 0 and gl.button("mouse1") == 1) or gl.button("return") == 1 or gl.button("space") == 1
-        if menu_hover == 1 and gl.button("mouse1") == 1: break
+        if menu_hover == 1 and gl.button("mouse1") == 1: lang_switch()
+        if menu_hover == 2 and gl.button("mouse1") == 1: break
         if go and phase_t > 0.5:
             // (the men stop where they are: the run is theirs now)
             for(u_id) id, i: send_men([ id ], u_x[i], u_y[i])
             set_phase("play")
     elif gl.button("space") == 1: paused = not paused
     if phase == "play" and paused and gl.button("mouse1") == 1 and not touch:
-        if pause_hover == 1: break
+        if pause_hover == 2: break
+        if pause_hover == 1: lang_switch()
         if pause_hover == 0: paused = false
     if phase == "menu" or phase == "play" or phase == "arriving" or phase == "leaving" or phase == "home" or phase == "after":
         if phase == "play":

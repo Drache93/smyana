@@ -729,5 +729,24 @@ if side_paths.length:
     let again, walk_b = patrol_by_path(9999, (mouth % W) * TILE + TILE / 2, (mouth / W) * TILE + TILE / 2, 10 * TILE)
     expect(again < 0 and not walk_b.length, "and only looks once as it passes")
     expect(path_walk(0).length >= 6, "a path down it and back for a patrol that turns down it")
+// the words in Bulgarian (D-235, smyana/lang.lobster): a line as it is, a line with numbers and names in it, a list
+// of how a man is, and back to English
+lang = "bg"
+expect(tr("Paused") == "Пауза", "Bulgarian: a word")
+expect(tr("Three hours on the road. They come in after dark.") == "Три часа път. Пристигат след мръкнало.", "Bulgarian: a line with its parts turned too")
+expect(tr("17 of 20 men here") == "17 от 20 мъже са тук", "Bulgarian: a line with numbers in it")
+expect(tr("Ivan lies in the high ridge.") == "Иван лежи във високия хребет.", "Bulgarian: a name, a place, and в made във")
+expect(tr("Nothing anyone wrote down") == "Nothing anyone wrote down", "Bulgarian: a line with nothing for it stays English")
+// (every line the men say, the letters and the morning after have their Bulgarian; a missing one is only told of)
+var untold = 0
+for([ gobj(survival_cfg, "says"), gobj(survival_cfg, "after"), gobj(route, "letters") ]) o:
+    for(o.a) v, n:
+        for(if starts_with(o.keys[n], "_"): []::JV elif v.kind == J_ARR: v.a else: [ v ]) l:
+            if l.kind == J_STR and find_string(l.s, "%") < 0 and tr(l.s) == l.s:
+                print "note: no Bulgarian for \"{l.s}\""
+                untold++
+print "Bulgarian: {untold} lines with none"
+lang = "en"
+expect(tr("Paused") == "Paused", "and English again")
 year_force = -1
 print (if failed: "run_check: {failed} FAILED" else: "run_check: ok")

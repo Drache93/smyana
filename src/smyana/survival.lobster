@@ -147,9 +147,10 @@ def man_state(m:Man) -> string:
     if studying(m.uid): words.push("studying the old road")
     if knows_drain(m): words.push("knows the Roman drain")
     if not words.length: return "well"
-    var s = words[0]
+    // (each word turned on its own, so a list of them reads in Bulgarian too: smyana/lang.lobster)
+    var s = tr(words[0])
     for(words) w, k:
-        if k > 0: s += if k == words.length - 1: " and " + w else: ", " + w
+        if k > 0: s += if k == words.length - 1: tr(" and ") + tr(w) else: ", " + tr(w)
     return s
 
 // ---- the orders

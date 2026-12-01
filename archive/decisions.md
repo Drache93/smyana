@@ -1807,3 +1807,19 @@ view that goes with the men (D-176) kept the middle of the whole band in its mid
 deer pulled it back to the other sixteen. Now it goes with the men given the last order (`cam_group`, `group_centre`
 in `src/smyana.lobster`); when they are already in the middle part of the screen it does not move at all. Tab is still
 the whole band. On a phone every man stays chosen, so nothing changes there. Built by Claude.
+
+## D-235: the game in Bulgarian (2026-12-01)
+
+Dominic, 2026-12-01: "How easy would it be to get Bulgarian translations for everything with like a button or something
+to change it?", then "Yeh add the BG toggle. As a pr, we dont need it for submission". Everything on the screen is
+still written in English in the code and the data, and is turned into Bulgarian as it is drawn: `tr()` in
+`src/smyana/lang.lobster`, on every `gl.text` and `gl.text_size`. The words are in `data/lang/bg.json`, keyed by the
+English line; a line with a number, a name or a place in it is keyed with `%` where they go, and those are turned too
+(so "Ivan lies in the high ridge." comes out "Иван лежи във високия хребет."). A line with nothing in the file stays
+English, so a new line in the game never breaks the other language, and `run_check.lobster` tells of any line the men
+say, any letter and any line of the morning after that has none. The switch is the middle word of the title menu and
+of the Escape menu, written in the language it switches to (Български / English); `lang:bg` starts in Bulgarian, and
+the browser page passes it for a browser set to Bulgarian or `?bg` (`?en` keeps English). Old Standard, the game's
+face, already draws Cyrillic (the title, Смяна), so Creel needed nothing. The men's names are given in Cyrillic;
+"mountain tea" is мурсалски чай, as it is called in the Rhodopes. Not in the Game Off build: a pull request only, by
+Dominic's word. Translated and built by Claude; a Bulgarian speaker should read the wording over.

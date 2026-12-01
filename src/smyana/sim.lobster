@@ -48,6 +48,7 @@ import gen.setup
 import gen.modes
 import gen.start
 import gen.reset
+import smyana.lang
 import smyana.route
 import smyana.paths
 import smyana.guns
