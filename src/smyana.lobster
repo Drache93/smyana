@@ -71,6 +71,7 @@ let debug_line = has_s(args, "debug")
 // stays chosen and a tap is the order a right click gives; a finger dragged moves the view, two pinch to zoom (the
 // page turns that into the wheel). D-227: Dominic, 2026-11-29, on his phone: "Only real issue though is controls".
 let touch = has_s(args, "touch")
+let kneel_all = has_s(args, "kneel")                                              // (for a picture: every man on his knees)
 let perf_log = has_s(args, "perf")                                                // perf: a line for every slow frame and every slow piece of work, for hunting stalls
 let show_cover = has_s(args, "cover")                                             // cover: a mark on each tile, the more solid the better it hides a man (#9), for a look
 hour_force = if arg_of("hour") != "": string_to_float(arg_of("hour")) else: -1.0  // hour:16.5: this place at that hour, for a look
@@ -1060,7 +1061,7 @@ def collect_men(alpha:float):
                 feet.push(float3 { p.x, p.y, 3.0 })
                 continue
             if not (fire_dark() > 0.4 and fire_reach_k(p) > 0.05): add(frame_at.get(man_shadow_name(look, facing), -1), p.x, p.y, p.y - 0.5, float4_1, 1.0, 1)
-            let mf = frame_at.get(man_frame_name(look, if gun >= 0: gun elif moving: 1 + step else: 0, facing), -1)
+            let mf = frame_at.get(man_frame_name(look, if gun >= 0: gun elif moving: 1 + step elif m and (at_work(i) or kneel_all): POSE_KNEEL else: 0, facing), -1)
             add(mf, p.x, p.y, p.y, if m: SASH else: patrol_sash(), 1.0, 4)
             if m and mf >= 0: ghosts.push(float3 { p.x, p.y, float(mf) })
             fire_light_man(mf, p, p.y + 0.01, true)
@@ -1206,6 +1207,19 @@ def draw_ring(p:float2, r:float, col:float4):
         let a0 = 360.0 * float(k) / float(n)
         let a1 = 360.0 * float(k + 1) / float(n)
         ui_line(p + float2 { cos(a0) * r, sin(a0) * r * iso_k / 0.048 }, p + float2 { cos(a1) * r, sin(a1) * r * iso_k / 0.048 }, 1.2, col)
+
+// Whether a man who stands still is at work with his hands, and so is drawn on his knees: at the carcass he is
+// butchering, at the stand he is picking, at the bridge or the slide, or at the Romans' drain.
+def at_work(i:int) -> bool:
+    let id = u_id[i]
+    if u_task[i] == GATHER or u_task[i] == BUILD: return true
+    for(foragers) f: if f.id == id and dist2(u_x[i], u_y[i], f.x, f.y) <= TILE * TILE * 2: return true
+    let reach = gint(hunt_cfg, "reach_tiles", 3) * TILE
+    for(butchers) b:
+        if b.id == id:
+            let ck = find(carcasses) cc: cc.uid == b.uid
+            if ck >= 0 and dist2(u_x[i], u_y[i], carcasses[ck].x, carcasses[ck].y) <= reach * reach: return true
+    return studying(id) and at_drain(cell_of(u_x[i], u_y[i]))
 
 var mark_at = float2_0  // where the last order pointed (art px), and when
 var mark_t = -10.0

@@ -1770,3 +1770,21 @@ the macOS download from that commit (the two build workflows, now callable) and 
 zip on the channel `html5` and the Mac zip on `mac`, the tag as the version. It needs a secret `BUTLER_API_KEY` and a
 variable `ITCH_GAME` (user/game) in the repository's settings, which only Dominic can set. Written by Claude; not run
 yet, there being no key.
+
+## D-231: a carcass is spent once it has been cut and left (2026-12-01)
+
+Dominic, 2026-12-01: "after butchering a dear, it still shows the dagger icon over it, so looks like i can do more
+with it". There was more on it: each man takes what his pack has room for, and what was left stayed for men with
+room. But nothing said so, and a second order to men with full packs did nothing, so the knife was a false promise.
+Now a carcass that has been cut, with nobody at it or on his way to it, is gone, with whatever was left on it. All
+the chosen men go to a carcass on one order, so little is lost. Claude's reading of his note, built by Claude.
+
+## D-232: the men kneel at their work (2026-12-01)
+
+Dominic, 2026-12-01: "Lets get a quick animation in also, nothing complex - maybe just kneeling, that we use for all
+the interactions that make sense?" One more baked pose for every man (`POSE_KNEEL`, `vx_kneeling` in
+`src/smyana/men_view.lobster`): what is below the knee laid back along the ground, the rest let down onto it, bent a
+little forward. A pose, not a movement. A man is drawn in it while he stands still at a carcass he is butchering, a
+stand he is picking, the bridge or the slide he is working on, or the Romans' drain (`at_work`). His shadow is still
+the standing one. The men's sheets in `baked/` are baked again. Built by Claude. Picture:
+`archive/images/2026-12-01/02-a-man-kneels-at-a-stand.png`.
