@@ -1742,3 +1742,31 @@ the men with a finger. (A pause was added the same night: two faint bars in the 
 The dotted ground: Claude's guess is the dither's table, an array made inside the shader and read by a worked-out
 index, which phone graphics chips' compilers are known to get wrong; the game now gives Creel's terrain shaders the
 same sixteen numbers worked out by sums (`terrain_shaders` in `src/smyana/cliff.lobster`). Not seen on a phone yet.
+
+## D-228: a mark where each group of men is heading (2026-12-01)
+
+Dominic, 2026-11-30: "Need a simple marker for where people are heading to - one for a group. If I select 4 people
+and send somewhere else I see one for them." Every order leaves a small ring and a staff with a pennant where it
+pointed, one for the men of that order. A man sent elsewhere leaves his old group's mark; a mark goes when its men
+have stopped or are gone, and on leaving a place. It is drawn with the rings under the men, so a crown can cover it.
+Built by Claude. Picture: `archive/images/2026-12-01/01-group-heading-marks.png`.
+
+## D-229: the dotted ground on phones was 16-bit whole numbers, not the dither (2026-12-01)
+
+Dominic, 2026-11-30, after D-227's guess: "we still have the texture issue". Claude looked at his picture again: the
+dots stand one to every 5 art px, which is the cell of a ground stone in Creel's terrain shader, not the dither's 4
+(and the terrain's ground does not use the dither at all, only the cliffs do). The shader scatters stones and tufts
+by a whole-number hash (`hs`) that needs 32 bits; a pixel shader's whole numbers are only promised 16 on a phone's
+chip unless it asks for more, and Lobster's shader head asks for full-width fractions only. With 16 bits every cell's
+number comes out near 0, so every cell gets a stone. The game now adds `precision highp int;` to the terrain shaders
+it gives Creel (`terrain_shaders`, `src/smyana/cliff.lobster`). Still not seen on a phone: there is no phone chip
+here, only the reasoning. D-227's change to the dither stays, harmless. This belongs in Creel after the jam.
+
+## D-230: out on itch.io by a pushed tag (2026-12-01)
+
+Dominic, 2026-11-30: "We should setup this https://itch.io/docs/butler/. Looks great. We need ci, where we manually
+push a tag and it goes out". `.github/workflows/itch-release.yml`: a pushed tag `v*` builds the browser version and
+the macOS download from that commit (the two build workflows, now callable) and pushes them with butler, the browser
+zip on the channel `html5` and the Mac zip on `mac`, the tag as the version. It needs a secret `BUTLER_API_KEY` and a
+variable `ITCH_GAME` (user/game) in the repository's settings, which only Dominic can set. Written by Claude; not run
+yet, there being no key.

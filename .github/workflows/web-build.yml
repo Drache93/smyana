@@ -5,6 +5,7 @@
 name: Web build
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [main]
   pull_request:
