@@ -1788,3 +1788,14 @@ little forward. A pose, not a movement. A man is drawn in it while he stands sti
 stand he is picking, the bridge or the slide he is working on, or the Romans' drain (`at_work`). His shadow is still
 the standing one. The men's sheets in `baked/` are baked again. Built by Claude. Picture:
 `archive/images/2026-12-01/02-a-man-kneels-at-a-stand.png`.
+
+## D-233: the wheel in the browser is made whole steps (2026-12-01)
+
+Dominic, 2026-12-01, in the browser: "If you zoom out too far, it seems to be stuck there." The intro was not the
+cause. SDL turns a wheel event into deltaY / 100 steps, Lobster keeps only the whole part, and in the browser build it
+counts a part that rounds to nothing as a step out (`y > 0 ? 1 : -1` in `sdlsystem.cpp`). A Mac trackpad sends many
+small events for one scroll, a pinch or a sideways swipe, so each of them zoomed out, whichever way the fingers went,
+and the view stayed at its farthest. Now `tools/web/shell.html` catches the page's wheel events before SDL does and
+passes on whole steps only: the first event of a turn or a swipe is a step at once, each further 100 px of it another
+(a pinch, which comes as the wheel with Ctrl held, counts ten times over), and a sideways swipe is no zoom at all. The
+game and the Mac build are unchanged. Lobster's own rounding is for the fork after the jam. Found and built by Claude.
