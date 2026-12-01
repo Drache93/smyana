@@ -44,6 +44,36 @@
     }, { passive: true });
     cv.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = 0; }, { passive: true });
   }
+  // The wheel, made whole steps before the game sees it. SDL counts a wheel event as deltaY / 100 steps and Lobster
+  // keeps only the whole part, and in the browser it turns a part that rounds to nothing into a step OUT. A Mac
+  // trackpad (a two-finger scroll, a pinch, a sideways swipe) sends many small events, so every one of them zoomed out
+  // and the view stuck far out (Dominic, 2026-12-01: "If you zoom out too far, it seems to be stuck there"). Here a
+  // turn of a mouse wheel is one step at once, and a trackpad is a step for each stretch it scrolls.
+  (function () {
+    var cv = document.getElementById('canvas'), acc = 0, last = 0, dir = 0, STRETCH = 100;
+    var step = function (e) {
+      cv.dispatchEvent(new WheelEvent('wheel', { deltaY: dir * 100, deltaMode: 0, clientX: e.clientX, clientY: e.clientY, bubbles: true, cancelable: true }));
+    };
+    window.addEventListener('wheel', function (e) {
+      if (!e.isTrusted) return;  // (ours, below, and the pinch's: let them through to the game)
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // (a pinch comes as the wheel with Ctrl held, in much smaller amounts)
+      var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 600 : 1) * (e.ctrlKey ? 10 : 1);
+      if (Math.abs(dy) < Math.abs(e.deltaX) || !dy) return;  // (a sideways swipe is not a zoom)
+      var now = performance.now(), sign = dy > 0 ? 1 : -1;
+      if (now - last > 250 || sign !== dir) {  // (a new turn of the wheel, or a new swipe: a step at once)
+        dir = sign;
+        acc = 0;
+        step(e);
+      } else {
+        acc += Math.abs(dy);
+        for (var n = 0; acc >= STRETCH && n < 3; n++) { acc -= STRETCH; step(e); }
+        acc = Math.min(acc, STRETCH);
+      }
+      last = now;
+    }, { capture: true, passive: false });
+  })();
   var Module = {
     canvas: document.getElementById('canvas'),
     // "web": the game knows it is in a browser (no Quit, the tree key from baked/); ?args=... adds the game's own.
