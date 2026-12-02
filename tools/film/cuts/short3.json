@@ -1,12 +1,101 @@
-{"size":[1080,1920],"fps":30,
- "clips":[{"dir":"/home/user/film/shots/s3-dusk","from":0,"len":9,"mix":1.2},
-          {"dir":"/home/user/film/shots/s3-light","from":1,"len":12,"mix":1.2},
-          {"dir":"/home/user/film/shots/s3-night","from":1,"len":14}],
- "music":[{"track":"19_the_fire","at":0,"from":0,"len":33,"in":2,"out":4,"db":-6}],
- "amb":[{"name":"amb_birds","at":0,"len":9,"db":-20},{"name":"amb_fire","at":9,"len":24,"db":-14},{"name":"amb_night","at":19,"len":14,"db":-18}],
- "words":[{"text":"My dear,","at":1.0,"len":3.0,"y":0.25,"size":0.04},
-          {"text":"We came down through the beech valley today. The stream was low and easy to cross.","at":4.0,"len":6.5,"y":0.25,"size":0.036},
-          {"text":"I think of you at every fire.","at":19.5,"len":5.0,"y":0.25,"size":0.04},
-          {"text":"Смяна","at":28.4,"len":3.6,"y":0.43,"size":0.06,"out":0.01},
-          {"text":"play it free in your browser","at":28.9,"len":3.1,"y":0.49,"size":0.026,"out":0.01}],
- "fade_in":1.0,"fade_out":1.0}
+{
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "clips": [
+  {
+   "dir": "/home/user/film/shots/s3-dusk",
+   "from": 0,
+   "len": 9,
+   "mix": 1.2,
+   "gamma": 1.15
+  },
+  {
+   "dir": "/home/user/film/shots/s3-light",
+   "from": 1,
+   "len": 12,
+   "mix": 1.2,
+   "gamma": 1.25
+  },
+  {
+   "dir": "/home/user/film/shots/s3-night",
+   "from": 1,
+   "len": 14,
+   "gamma": 1.3
+  }
+ ],
+ "music": [
+  {
+   "track": "19_the_fire",
+   "at": 0,
+   "from": 0,
+   "len": 33,
+   "in": 2,
+   "out": 4,
+   "db": -6
+  }
+ ],
+ "amb": [
+  {
+   "name": "amb_birds",
+   "at": 0,
+   "len": 9,
+   "db": -20
+  },
+  {
+   "name": "amb_fire",
+   "at": 9,
+   "len": 24,
+   "db": -14
+  },
+  {
+   "name": "amb_night",
+   "at": 19,
+   "len": 14,
+   "db": -18
+  }
+ ],
+ "words": [
+  {
+   "text": "My dear,",
+   "at": 1.0,
+   "len": 3.0,
+   "y": 0.25,
+   "size": 0.04
+  },
+  {
+   "text": "We came down through the beech valley today. The stream was low and easy to cross.",
+   "at": 4.0,
+   "len": 6.5,
+   "y": 0.25,
+   "size": 0.036
+  },
+  {
+   "text": "I think of you at every fire.",
+   "at": 19.5,
+   "len": 5.0,
+   "y": 0.25,
+   "size": 0.04
+  },
+  {
+   "text": "Смяна",
+   "at": 28.4,
+   "len": 3.6,
+   "y": 0.43,
+   "size": 0.06,
+   "out": 0.01
+  },
+  {
+   "text": "play it free in your browser",
+   "at": 28.9,
+   "len": 3.1,
+   "y": 0.49,
+   "size": 0.026,
+   "out": 0.01
+  }
+ ],
+ "fade_in": 1.0,
+ "fade_out": 1.0
+}
