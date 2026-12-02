@@ -1,0 +1,13 @@
+{"size":[1080,1920],"fps":30,
+ "clips":[{"dir":"/home/user/film/shots/s5-riders","from":0,"len":10,"mix":0.8},
+          {"dir":"/home/user/film/shots/s5-wide","from":0,"len":10,"mix":0.5},
+          {"dir":"/home/user/film/shots/s5-men","from":0,"len":6,"mix":0.5},
+          {"dir":"/home/user/film/shots/s5-foe","from":0,"len":5,"mix":0.5},
+          {"dir":"/home/user/film/shots/s5-smoke","from":1,"len":8.5}],
+ "music":[{"track":"14_ottomans","at":3,"from":0,"len":32,"in":2.5,"out":4,"db":-9}],
+ "amb":[{"name":"amb_wind","at":0,"len":36,"db":-18},{"name":"amb_night","at":0,"len":36,"db":-20}],
+ "sfx_db":2,
+ "words":[{"text":"There were riders on it.","at":1.0,"len":4.0,"y":0.25,"size":0.04},
+          {"text":"Смяна","at":34.0,"len":3.6,"y":0.43,"size":0.06,"out":0.01},
+          {"text":"play it free in your browser","at":34.5,"len":3.1,"y":0.49,"size":0.026,"out":0.01}],
+ "fade_in":0.8,"fade_out":1.0}

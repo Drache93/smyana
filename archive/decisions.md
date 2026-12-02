@@ -1807,3 +1807,20 @@ view that goes with the men (D-176) kept the middle of the whole band in its mid
 deer pulled it back to the other sixteen. Now it goes with the men given the last order (`cam_group`, `group_centre`
 in `src/smyana.lobster`); when they are already in the middle part of the screen it does not move at all. Tab is still
 the whole band. On a phone every man stays chosen, so nothing changes there. Built by Claude.
+
+## D-236: the water's ripples follow the river (2026-12-02)
+
+**Decided by:** Dominic ("Water must follow river... down to the bottom of the screen, and off to the left"), made by
+Claude.
+
+Each stream flows from the end where it meets the map's edge highest and furthest right on the screen, down its course.
+The ripples are carried along that flow. A game that builds its own ground-under-props texture keeps the flow in its B
+and A channels. On `next`, for the films; the voting build is unchanged.
+
+## D-237: the films show no killing (2026-12-02)
+
+**Decided by:** Dominic ("shooting wolves feels a bit cruel", "prefer fighting ottomans, show no death").
+
+The YouTube films show no wolves shot and no one dying. Fights are with the Ottomans, both sides firing. The filming
+mode's `spare:1` sets Creel's `combat_spare`, so no hit kills a person (animals are unchanged, so hunting is as in the
+game). The camera never follows the men: it holds still or drifts slowly.

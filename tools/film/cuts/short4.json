@@ -1,0 +1,11 @@
+{"size":[1080,1920],"fps":30,
+ "clips":[{"dir":"/home/user/film/shots/s4-bridge","from":0,"len":7,"mix":1.0},
+          {"dir":"/home/user/film/shots/s4-wade","from":2,"len":6,"mix":0.8},
+          {"dir":"/home/user/film/shots/s4-out","from":0,"len":8}],
+ "music":[{"track":"10_wary","at":0,"from":0,"len":19,"in":1.5,"out":3,"db":-8}],
+ "amb":[{"name":"amb_stream","at":0,"len":19,"db":-12},{"name":"amb_wade","at":6,"len":6,"db":-12}],
+ "words":[{"text":"They say the river in the gorge is high, and the bridge is old.","at":0.8,"len":5.0,"y":0.25,"size":0.036},
+          {"text":"I keep your letter dry inside my coat.","at":12.0,"len":3.6,"y":0.25,"size":0.036},
+          {"text":"Смяна","at":15.6,"len":3.6,"y":0.43,"size":0.06,"out":0.01},
+          {"text":"play it free in your browser","at":16.1,"len":3.1,"y":0.49,"size":0.026,"out":0.01}],
+ "fade_in":0.8,"fade_out":1.0}
