@@ -1,12 +1,67 @@
-{"size":[1080,1920],"fps":30,
- "clips":[{"dir":"/home/user/film/shots/s6-ridge","from":0,"len":9.5,"mix":1.5},
-          {"dir":"/home/user/film/shots/s6-turn","from":0,"len":11,"mix":1.5},
-          {"dir":"/home/user/film/shots/s6-dusk","from":0,"len":12}],
- "music":[{"track":"06_winter_day","at":0,"from":0,"len":29.5,"in":2,"out":4,"db":-6}],
- "amb":[{"name":"amb_wind","at":0,"len":29.5,"db":-14}],
- "words":[{"text":"It smells of snow up here.","at":1.2,"len":5.0,"y":0.25,"size":0.04},
-          {"text":"Tomorrow the ridge, as far as we go.","at":9.5,"len":4.5,"y":0.25,"size":0.036},
-          {"text":"From there every step is toward you.","at":19.0,"len":5.0,"y":0.25,"size":0.036},
-          {"text":"Смяна","at":25.9,"len":3.6,"y":0.43,"size":0.06,"out":0.01},
-          {"text":"play it free in your browser","at":26.4,"len":3.1,"y":0.49,"size":0.026,"out":0.01}],
- "fade_in":1.0,"fade_out":1.0}
+{
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "clips": [
+  {
+   "dir": "/home/user/film/shots/s6-turn",
+   "from": 2,
+   "len": 16
+  }
+ ],
+ "music": [
+  {
+   "track": "06_winter_day",
+   "at": 0,
+   "from": 0,
+   "len": 16,
+   "in": 2,
+   "out": 4,
+   "db": -6
+  }
+ ],
+ "amb": [
+  {
+   "name": "amb_wind",
+   "at": 0,
+   "len": 16,
+   "db": -14
+  }
+ ],
+ "words": [
+  {
+   "text": "It smells of snow up here.",
+   "at": 1.2,
+   "len": 5.0,
+   "y": 0.25,
+   "size": 0.04
+  },
+  {
+   "text": "From there every step is toward you.",
+   "at": 7.5,
+   "len": 5.5,
+   "y": 0.25,
+   "size": 0.036
+  },
+  {
+   "text": "Смяна",
+   "at": 12.4,
+   "len": 3.6,
+   "y": 0.43,
+   "size": 0.06,
+   "out": 0.01
+  },
+  {
+   "text": "play it free in your browser",
+   "at": 12.9,
+   "len": 3.1,
+   "y": 0.49,
+   "size": 0.026,
+   "out": 0.01
+  }
+ ],
+ "fade_in": 1.0,
+ "fade_out": 1.0
+}

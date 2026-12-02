@@ -162,16 +162,16 @@
  },
  {
   "name": "s6-turn",
-  "args": "leg:ridge zoom:2.5 look:18.78,82.22 pan:15.62,82.96 script:play spare:1",
-  "from": 116,
-  "for": 12,
+  "args": "leg:ridge zoom:3.5 look:17.60,82.60 script:play spare:1",
+  "from": 110,
+  "for": 18,
   "size": "1080x1920"
  },
  {
   "name": "s6-dusk",
-  "args": "leg:ridge zoom:2.5 look:111.91,24.35 pan:105.41,23.05 script:play spare:1",
+  "args": "leg:ridge zoom:2.5 look:105.00,23.40 script:play spare:1",
   "from": 158,
-  "for": 12,
+  "for": 16,
   "size": "1080x1920"
  }
 ]

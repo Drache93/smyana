@@ -99,8 +99,9 @@ shorts = [
     # 6: the ridge in the first snow, and they turn for home
     shot("s6-ridge", "ridge", 24, 10, 2.5, P, at("ridge", 30), extra=FIGHT),
     shot("s6-far", "ridge", 40, 0.2, 2.5, P, (62, 35.5), extra=FIGHT),
-    drift("s6-turn", "ridge", "ridge", 116, 12, 2.5, P, FIGHT),
-    drift("s6-dusk", "ridge", "ridge", 158, 12, 2.5, P, FIGHT),
+    # (held still while they walk through: on the ridge they gather in one knot, so the shots are of them leaving it)
+    shot("s6-turn", "ridge", 110, 18, 3.5, P, (17.6, 82.6), extra=FIGHT),
+    shot("s6-dusk", "ridge", 158, 16, 2.5, P, (105.0, 23.4), extra=FIGHT),
 ]
 film = [
     shot("f01-village", "village_out", 2, 14, 2, L, (6, 52), (10, 48), "script:tour"),
