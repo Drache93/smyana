@@ -5065,6 +5065,7 @@ while gl.frame():
     let in_window = mp.x >= 0.0 and mp.y >= 0.0 and mp.x < ws.x and mp.y < ws.y
     cursor_show(if phase != "play" or not selected.length or not in_window: CURSOR_POINT else: hover_cursor())
     // (filming: the view held where the shot list puts it, or drifting)
+    if filming: ground_clock = film_clock  // (the water moves by the film's clock, a frame at a time)
     let fv = film_view()
     if fv.length: cam = gp(fv[0] * 1000.0, fv[1] * 1000.0)
     if drawing() and film_draws():
