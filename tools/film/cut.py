@@ -60,7 +60,14 @@ def words_card(text, size, w, h, y, tmp, n):
         ds.text((x, y0 + i * lh + px * 0.06), line, font=font, fill=(0, 0, 0, 200))
         dt.text((x, y0 + i * lh), line, font=font, fill=INK + (255,))
     shadow = shadow.filter(ImageFilter.GaussianBlur(px * 0.12))
-    out = Image.alpha_composite(shadow, img)
+    # (a soft dark cloud behind the words, so they read over a busy wood)
+    cloud = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    widest = max(font.getlength(line) for line in lines)
+    ImageDraw.Draw(cloud).rounded_rectangle(
+        [(w - widest) / 2 - px, y0 - px * 0.5, (w + widest) / 2 + px, y0 + lh * len(lines) + px * 0.3],
+        radius=px, fill=(8, 10, 8, 120))
+    cloud = cloud.filter(ImageFilter.GaussianBlur(px * 0.9))
+    out = Image.alpha_composite(Image.alpha_composite(cloud, shadow), img)
     f = os.path.join(tmp, f"words_{n}.png")
     out.save(f)
     return f
