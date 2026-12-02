@@ -1,0 +1,142 @@
+[
+ {
+  "name": "f01-village",
+  "args": "leg:village_out zoom:2 look:6.00,52.00 pan:10.00,48.00 script:tour",
+  "from": 2,
+  "for": 14,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f02-lane",
+  "args": "leg:village_out zoom:2.5 look:21.65,50.02 pan:26.39,47.46 script:tour",
+  "from": 38,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f03-valley",
+  "args": "leg:beech_valley_out zoom:2.25 look:33.26,40.71 pan:38.85,40.61 script:tour",
+  "from": 40,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f04-stream",
+  "args": "leg:beech_valley_out zoom:2.5 look:57.61,40.12 pan:60.52,40.07 script:tour",
+  "from": 84,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f05-firs",
+  "args": "leg:fir_woods_out zoom:2.25 look:41.82,43.07 pan:46.59,42.82 script:tour",
+  "from": 60,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f06-firs-gold",
+  "args": "leg:fir_woods_out zoom:2.25 look:78.91,42.55 pan:83.69,42.24 script:tour",
+  "from": 130,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f07-gorge-high",
+  "args": "leg:gorge_out zoom:2 look:55.00,44.00 pan:60.00,49.00 script:tour",
+  "from": 40,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f08-ford",
+  "args": "leg:gorge_out zoom:2.75 look:57.31,62.94 script:tour",
+  "from": 106,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f09-ruins",
+  "args": "leg:ruins_out zoom:2.25 look:62.95,41.38 pan:68.48,41.32 script:tour",
+  "from": 90,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f10-fire",
+  "args": "leg:beech_valley_out zoom:3 look:79.30,44.50 script:play spare:1",
+  "from": 334,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f12-ridge",
+  "args": "leg:ridge zoom:2.25 look:18.57,83.31 script:play spare:1",
+  "from": 24,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f12b-pass-night",
+  "args": "leg:ridge zoom:2.75 look:101.84,26.16 script:play spare:1",
+  "from": 214,
+  "for": 10,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f11-pass",
+  "args": "leg:pass_out zoom:2.25 look:92.06,22.38 pan:97.03,22.71 script:tour",
+  "from": 150,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f13-ruins-snow",
+  "args": "leg:ruins_home zoom:2.25 look:13.29,40.01 pan:14.63,40.63 script:tour",
+  "from": 4,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f14-gorge-snow",
+  "args": "leg:ruins_home zoom:2.25 look:45.62,45.87 pan:42.00,45.46 script:tour",
+  "from": 160,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f15-firs-white",
+  "args": "leg:gorge_home zoom:2.25 look:93.52,42.20 pan:89.49,41.89 script:tour",
+  "from": 80,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f16-melt",
+  "args": "leg:fir_woods_home zoom:2.25 look:90.51,39.17 pan:86.14,39.82 script:tour",
+  "from": 60,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f17-leaf",
+  "args": "leg:fir_woods_home zoom:2.5 look:47.57,40.66 pan:42.78,41.01 script:tour",
+  "from": 150,
+  "for": 9,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f18-home-lane",
+  "args": "leg:beech_valley_home zoom:2.5 look:13.93,50.89 pan:10.25,51.08 script:tour",
+  "from": 160,
+  "for": 14,
+  "size": "1920x1080"
+ },
+ {
+  "name": "f19-after",
+  "args": "leg:beech_valley_home zoom:2.25 script:tour",
+  "from": 200,
+  "for": 30,
+  "size": "1920x1080"
+ }
+]

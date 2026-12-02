@@ -1,0 +1,177 @@
+[
+ {
+  "name": "s1-summer",
+  "args": "leg:beech_valley_out zoom:2.5 look:58.00,40.00 script:tour hour:13 year:0",
+  "from": 45,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s1-autumn",
+  "args": "leg:beech_valley_out zoom:2.5 look:58.00,40.00 script:tour hour:13 year:1000",
+  "from": 45,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s1-winter",
+  "args": "leg:beech_valley_out zoom:2.5 look:58.00,40.00 script:tour hour:13 year:2000",
+  "from": 45,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s1-spring",
+  "args": "leg:beech_valley_out zoom:2.5 look:58.00,40.00 script:tour hour:13 year:3000",
+  "from": 70,
+  "for": 12,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-camp",
+  "args": "leg:beech_valley_out zoom:3 look:39.44,32.31 script:play spare:1",
+  "from": 598,
+  "for": 9,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-coming",
+  "args": "leg:beech_valley_out zoom:3 look:39.06,19.51 pan:38.74,22.64 script:play spare:1",
+  "from": 612,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-wide",
+  "args": "leg:beech_valley_out zoom:2.75 look:38.78,27.49 script:play spare:1",
+  "from": 640,
+  "for": 14,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-men",
+  "args": "leg:beech_valley_out zoom:4 look:38.90,29.62 script:play spare:1",
+  "from": 654,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-foe",
+  "args": "leg:beech_valley_out zoom:4 look:38.63,25.53 script:play spare:1",
+  "from": 662,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s2-smoke",
+  "args": "leg:beech_valley_out zoom:2.75 look:38.76,27.58 script:play spare:1",
+  "from": 670,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s3-dusk",
+  "args": "leg:beech_valley_out zoom:2.75 look:74.68,46.62 pan:78.25,47.19 script:play spare:1",
+  "from": 214,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s3-light",
+  "args": "leg:beech_valley_out zoom:2.75 look:79.50,45.50 script:play spare:1",
+  "from": 296,
+  "for": 14,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s3-night",
+  "args": "leg:beech_valley_out zoom:3 look:79.30,44.50 script:play spare:1",
+  "from": 330,
+  "for": 16,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s4-bridge",
+  "args": "leg:gorge_out zoom:2.25 look:56.00,44.00 pan:59.00,49.00 script:tour",
+  "from": 40,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s4-wade",
+  "args": "leg:gorge_out zoom:3 look:57.69,62.96 script:tour",
+  "from": 108,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s4-out",
+  "args": "leg:gorge_out zoom:2.75 look:59.42,63.07 pan:61.31,63.10 script:tour",
+  "from": 128,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s5-riders",
+  "args": "leg:ridge zoom:2.75 look:108.75,46.95 pan:104.13,35.90 script:play spare:1",
+  "from": 188,
+  "for": 12,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s5-wide",
+  "args": "leg:ridge zoom:2.75 look:101.69,26.38 script:play spare:1",
+  "from": 210,
+  "for": 12,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s5-men",
+  "args": "leg:ridge zoom:4 look:101.33,23.55 script:play spare:1",
+  "from": 222,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s5-foe",
+  "args": "leg:ridge zoom:4 look:103.10,28.02 script:play spare:1",
+  "from": 230,
+  "for": 8,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s5-smoke",
+  "args": "leg:ridge zoom:2.75 look:102.23,25.77 script:play spare:1",
+  "from": 238,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s6-ridge",
+  "args": "leg:ridge zoom:2.5 look:18.57,83.31 script:play spare:1",
+  "from": 24,
+  "for": 10,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s6-far",
+  "args": "leg:ridge zoom:2.5 look:62.00,35.50 script:play spare:1",
+  "from": 40,
+  "for": 0.2,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s6-turn",
+  "args": "leg:ridge zoom:2.5 look:18.78,82.22 pan:15.62,82.96 script:play spare:1",
+  "from": 116,
+  "for": 12,
+  "size": "1080x1920"
+ },
+ {
+  "name": "s6-dusk",
+  "args": "leg:ridge zoom:2.5 look:111.91,24.35 pan:105.41,23.05 script:play spare:1",
+  "from": 158,
+  "for": 12,
+  "size": "1080x1920"
+ }
+]
