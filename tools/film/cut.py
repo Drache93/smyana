@@ -98,7 +98,7 @@ def main(edit_path, out):
     e = json.load(open(edit_path))
     w, h = e.get("size", [1920, 1080])
     fps = e.get("fps", 30)
-    tmp = out + ".parts"
+    tmp = os.path.join("/tmp", "film-parts-" + os.path.basename(out))
     os.makedirs(tmp, exist_ok=True)
     rng = random.Random(7)
     args = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]

@@ -5120,6 +5120,9 @@ while gl.frame():
         shot_taken = true
         print "shot {shot} at {clock_s} s: {leg_id}, {phase}, tick {tick}"
         if script != "tour": break
+    if filming and film_frame % 30 == 0 and film_arg("where") != "":
+        let t = iso_inv(cam)
+        print "film-where: {clock_s} s, view at tile {t.x / 1000.0},{t.y / 1000.0}"
     if film_after_frame(clock_s): break
     wall_s += dt
     if shots_dir != "" and wall_s >= shots_next:
