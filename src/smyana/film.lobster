@@ -30,6 +30,7 @@ let film_for = film_num("for", 10.0)
 let film_from = film_num("from", 2.0)
 let film_look = film_pair("look")
 let film_pan = film_pair("pan")
+let film_roll_in = film_arg("roll_in")  // (roll_in:end: wait for that part of the run, as well as from:)
 var film_rolling = false
 var film_preroll = true  // (before the film: the run goes on half a second a frame, mostly undrawn, to get there)
 var film_frame = 0       // frames saved
@@ -64,10 +65,11 @@ def film_view() -> [float]:
     return [ film_look[0] + (film_pan[0] - film_look[0]) * e, film_look[1] + (film_pan[1] - film_look[1]) * e ]
 
 // After a frame is drawn: save it if rolling. True when the film is done.
-def film_after_frame(clock_s:float) -> bool:
+def film_after_frame(clock_s:float, phase:string) -> bool:
     if not filming: return false
-    film_preroll = clock_s < film_from - 2.0
-    if not film_rolling and clock_s >= film_from:
+    let wait_phase = film_roll_in != "" and phase != film_roll_in
+    film_preroll = clock_s < film_from - 2.0 or wait_phase
+    if not film_rolling and clock_s >= film_from and not wait_phase:
         film_rolling = true
         print "film: rolling at {clock_s} s"
     if film_rolling:

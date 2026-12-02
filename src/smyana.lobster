@@ -4991,7 +4991,7 @@ while gl.frame():
                 props[g].cell = int(greeter_at[k].y / 1000.0) * W + int(greeter_at[k].x / 1000.0)
         if phase_t >= 14.0: set_phase("end")
     // (the end's words read, or clicked past: the morning after, D-197)
-    if phase == "end" and script == "" and men_alive() > 0 and (phase_t > end_read_s() + 5.0 or (phase_t > 3.0 and (gl.button("mouse1") == 1 or gl.button("space") == 1 or gl.button("return") == 1))):
+    if phase == "end" and (script == "" or filming) and men_alive() > 0 and (phase_t > end_read_s() + 5.0 or (phase_t > 3.0 and (gl.button("mouse1") == 1 or gl.button("space") == 1 or gl.button("return") == 1))):
         hour_force = 8.5
         weather_force = "clear"
         // (by the morning the men are indoors: stood on the lane with their rifles still on their shoulders they made
@@ -5018,7 +5018,7 @@ while gl.frame():
             // (the last walk, down the lane into the village: no letter and nothing to load. The village edge stays
             // as it is behind the end's words, D-168)
             score_moment("homecoming")
-            if script != "": set_phase("end")
+            if script != "" and not filming: set_phase("end")
             else:
                 // (the men walk on up the lane between the yard walls, the view going with them, before the end's
                 // words: D-197)
@@ -5081,11 +5081,11 @@ while gl.frame():
                 cam += (gp(8500.0, 50500.0) - cam) * min(1.0, dt * 0.2)
                 draw_world(acc / 0.05)
                 veil(1.0 - clamp(phase_t / 3.0, 0.0, 1.0) * 0.5)
-            draw_lines(tally_lines(), phase_t, int(float(gl.window_size().y) / 30.0))
+            if not filming: draw_lines(tally_lines(), phase_t, int(float(gl.window_size().y) / 30.0))
         elif phase == "after":
             draw_world(acc / 0.05)
             veil(1.0 - clamp(phase_t / 3.0, 0.0, 1.0))
-            draw_after(phase_t - 3.0)
+            if not filming: draw_after(phase_t - 3.0)
         else:
             draw_world(acc / 0.05)
             draw_breaths()
@@ -5122,8 +5122,8 @@ while gl.frame():
         if script != "tour": break
     if filming and film_frame % 30 == 0 and film_arg("where") != "":
         let t = iso_inv(cam)
-        print "film-where: {clock_s} s, view at tile {t.x / 1000.0},{t.y / 1000.0}"
-    if film_after_frame(clock_s): break
+        print "film-where: {clock_s} s, {leg_id} {phase}, view at tile {t.x / 1000.0},{t.y / 1000.0}"
+    if film_after_frame(clock_s, phase): break
     wall_s += dt
     if shots_dir != "" and wall_s >= shots_next:
         gl.screenshot("{shots_dir}/{100 + shots_n}.png")
@@ -5139,4 +5139,4 @@ while gl.frame():
         print "play: food: {play_hunts} hunts, {game_shot} game shot, {meat_taken} portions of meat, {food_gathered} gathered"
         for(tally_lines()) l: print "play: tally: {l}"
         break
-    if script == "tour" and phase == "end" and phase_t > 6.0: break
+    if script == "tour" and phase == "end" and phase_t > 6.0 and not filming: break
