@@ -4850,7 +4850,7 @@ while gl.frame():
         perf_worst_s = 0.0
         perf_worst = ""
         perf_sim = 0.0
-    let dt = min(frame_dt(), 0.1)
+    let dt = min(frame_dt(), if filming: 0.5 else: 0.1)
     frame_no++
     seen_s += dt
     phase_t += dt
@@ -5067,7 +5067,7 @@ while gl.frame():
     // (filming: the view held where the shot list puts it, or drifting)
     let fv = film_view()
     if fv.length: cam = gp(fv[0] * 1000.0, fv[1] * 1000.0)
-    if drawing():
+    if drawing() and film_draws():
         gl.clear(float4 { 0.035, 0.055, 0.04, 1.0 })
         gl.blend(1)
         if phase == "letter":

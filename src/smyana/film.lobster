@@ -31,8 +31,9 @@ let film_from = film_num("from", 2.0)
 let film_look = film_pair("look")
 let film_pan = film_pair("pan")
 var film_rolling = false
-var film_frame = 0    // frames saved
-var film_clock = 0.0  // the film's own clock, a frame at a time, from the start
+var film_preroll = true  // (before the film: the run goes on half a second a frame, mostly undrawn, to get there)
+var film_frame = 0       // frames saved
+var film_clock = 0.0     // the film's own clock, a frame at a time, from the start
 
 // The window's size: size:<w>x<h>, else the game's own.
 def film_size() -> int2:
@@ -42,9 +43,12 @@ def film_size() -> int2:
     return int2 { string_to_int(p[0]), string_to_int(p[1]) }
 
 // A frame's time, and the time now: the film's own steady clock while filming, the wall's otherwise.
-def frame_dt() -> float: return if filming: 1.0 / film_fps else: gl.delta_time()
+def frame_dt() -> float: return if not filming: gl.delta_time() elif film_preroll: 0.5 else: 1.0 / film_fps
 
 def now_t() -> float: return if filming: film_clock else: gl.time()
+
+// Whether to draw this frame: always, but not while getting to the film.
+def film_draws() -> bool: return not filming or not film_preroll
 
 // A sound played (smyana.heard), for the mix: its frame, name, loudness and side.
 def film_sound(name:string, db:float, pan:float):
@@ -62,6 +66,7 @@ def film_view() -> [float]:
 // After a frame is drawn: save it if rolling. True when the film is done.
 def film_after_frame(clock_s:float) -> bool:
     if not filming: return false
+    film_preroll = clock_s < film_from - 2.0
     if not film_rolling and clock_s >= film_from:
         film_rolling = true
         print "film: rolling at {clock_s} s"
