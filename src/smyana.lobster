@@ -117,6 +117,31 @@ def gp(x:float, y:float) -> float2: return on_ground(float2 { x, y })
 
 def mouse_milli() -> float2: return pick_milli(from_screen(mouse_px()))
 
+// For planning a film's shots (where:1): where the men are, and every other kind of unit, each taken together, in
+// tiles, with how many.
+def film_crowds() -> string:
+    let kinds = []::int
+    let sx = []::float
+    let sy = []::float
+    let nn = []::int
+    for(u_x.length) i:
+        let k = if man_of(u_id[i]): -1 else: u_kind[i]
+        var j = find(kinds) kk: kk == k
+        if j < 0:
+            j = kinds.length
+            kinds.push(k)
+            sx.push(0.0)
+            sy.push(0.0)
+            nn.push(0)
+        sx[j] += float(u_x[i]) / 1000.0
+        sy[j] += float(u_y[i]) / 1000.0
+        nn[j]++
+    var out = ""
+    for(kinds) k, j:
+        let name = if k < 0: "men" else: "kind " + string(k)
+        out += "; {name} {sx[j] / float(nn[j])},{sy[j] / float(nn[j])} ({nn[j]})"
+    return out
+
 // Where the men are, taken together (art px).
 def men_centre() -> float2:
     // (the men only: the deer and a patrol are units too, and with five deer in the first place the menu's view and
@@ -5065,7 +5090,9 @@ while gl.frame():
     let in_window = mp.x >= 0.0 and mp.y >= 0.0 and mp.x < ws.x and mp.y < ws.y
     cursor_show(if phase != "play" or not selected.length or not in_window: CURSOR_POINT else: hover_cursor())
     // (filming: the view held where the shot list puts it, or drifting)
-    if filming: ground_clock = film_clock  // (the water moves by the film's clock, a frame at a time)
+    if filming:
+        ground_clock = film_clock               // (the water moves by the film's clock, a frame at a time)
+        combat_spare = film_arg("spare") != ""  // (spare:1: no one dies in the film's fights)
     let fv = film_view()
     if fv.length: cam = gp(fv[0] * 1000.0, fv[1] * 1000.0)
     if drawing() and film_draws():
@@ -5123,7 +5150,7 @@ while gl.frame():
         if script != "tour": break
     if filming and film_frame % 30 == 0 and film_arg("where") != "":
         let t = iso_inv(cam)
-        print "film-where: {clock_s} s, {leg_id} {phase}, view at tile {t.x / 1000.0},{t.y / 1000.0}"
+        print "film-where: {clock_s} s, {leg_id} {phase}, view at tile {t.x / 1000.0},{t.y / 1000.0}{film_crowds()}"
     if film_after_frame(clock_s, phase): break
     wall_s += dt
     if shots_dir != "" and wall_s >= shots_next:
