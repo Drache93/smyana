@@ -633,7 +633,9 @@ def build_litter():
                 if x >= 0 and y >= 0 and x < w and y < h:
                     let v = clamp(1.4 - magnitude(float2 { float(dx - rr), float(dy - rr) }) / float(rr) * (0.9 + 0.3 * float(cell_hash(c + x * 7 + y * 13) % 100) / 100.0), 0.0, 1.0)
                     if v > sc[y * w + x]: sc[y * w + x] = v
-    prop_tex = gl.create_texture(map(h) y: map(w) x: float4 { a[y * w + x], sc[y * w + x], 0.0, 0.0 }, texture_format_clamp | texture_format_nomipmap)
+    // (B and A keep the water's flow, so the ripples run down the stream)
+    let fl = if water_flow_texels.length == w * h: water_flow_texels else: map(w * h): float2 { 0.5, 0.5 }
+    prop_tex = gl.create_texture(map(h) y: map(w) x: float4 { a[y * w + x], sc[y * w + x], fl[y * w + x].x, fl[y * w + x].y }, texture_format_clamp | texture_format_nomipmap)
     ground_stale = true
 
 // The ground by the season (#11): its textures are a set per season (the summer's, which spring shares, autumn's
