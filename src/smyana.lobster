@@ -41,6 +41,7 @@ import view.voxel_mesh
 import view.voxel_grid
 import view.vox
 import view.voxel
+import smyana.film
 import smyana.sheets
 import smyana.men_view
 import smyana.heard
@@ -84,7 +85,7 @@ var shots_n = 0
 var shots_next = 3.0
 var wall_s = 0.0
 let music_arg = arg_of("music")  // music:off, or music:<a danger, a moment or a track> to hear it from the start (data/music.json)
-let capture = shot != "" or script != "" or arg_of("shots") != ""
+let capture = shot != "" or script != "" or arg_of("shots") != "" or filming
 
 // ------------------------------------------------------------------ the camera (art px: a tile is 96 x 48)
 
@@ -1058,7 +1059,7 @@ def collect_men(alpha:float):
                 fire_light_man(lf, p, p.y - 0.39, false)
                 eyes.push(p - float2 { 0.0, 6.0 })
                 continue
-            if m and not moving and m.warm < 30000 and (int(gl.time() * 14.0) + u_id[i]) % 3 == 0: p.x += if (int(gl.time() * 14.0) / 3 + u_id[i]) % 2 == 0: 1.0 else: -1.0
+            if m and not moving and m.warm < 30000 and (int(now_t() * 14.0) + u_id[i]) % 3 == 0: p.x += if (int(now_t() * 14.0) / 3 + u_id[i]) % 2 == 0: 1.0 else: -1.0
             if m:
                 let chill = max(35 - air_warmth(), (40000 - m.warm) / 1000)
                 if chill > 0: breaths.push(Breath { p - float2 { 0.0, 19.0 }, float(u_id[i] % 13) * 0.37, max(1.8, 4.2 - float(chill) * 0.06) })
@@ -1369,7 +1370,7 @@ def draw_world(alpha:float):
                         // the sunflecks: a spot of sun on the floor of the wood, swelling and gone as the boughs sway
                         if flecks.length:
                             gl.set_shader("color")
-                            let t = gl.time()
+                            let t = now_t()
                             gl.color(float4 { 0.0, 0.0, 0.0, 1.0 }):
                                 for(flecks) fl:
                                     let s = sin((t * 9.0 + fl.z * 0.37) * 1.0) * 0.5 + 0.5
@@ -1518,7 +1519,7 @@ let TILE_M = 4.85  // (metres a tile, as the camp's models are cut: 135.76 voxel
 def draw_chimney_smoke():
     let camp = glist(su_map, "camp")
     if not camp.length: return
-    let t = gl.time()
+    let t = now_t()
     gl.set_shader("color")
     // (coming home, a hearth for each house whose man came back: with half the men lost, half the chimneys are cold.
     // D-197)
@@ -1551,7 +1552,7 @@ let LEAVES_A_TREE = 5
 
 def draw_leaf_fall():
     if not shedding.length: return
-    let t = gl.time()
+    let t = now_t()
     let blow = gust() * 60.0  // (how far the wind carries a leaf on its way down, art px)
     gl.set_shader("color")
     for(shedding) sh:
@@ -1594,7 +1595,7 @@ def draw_cover():
 let CROWN_LEAN = 4.5
 
 def crown_lean(cell:int) -> float:
-    let t = gl.time()
+    let t = now_t()
     let own = float(cell_hash(cell + 911) % 360)
     let swing = 0.55 + 0.3 * sin(t * 70.0 + own) + 0.15 * sin(t * 173.0 + own * 2.0)
     return floor(float(wind_now()) / 1000.0 * CROWN_LEAN * swing * 2.0 + 0.5) / 2.0
@@ -1608,7 +1609,7 @@ def sprite_leaning(f:int, x:float, y:float, col:float4, lean:float):
 
 // The wind as the eye sees it (0 .. 1): the sim's wind (wind_now), coming in gusts.
 def gust() -> float:
-    let t = gl.time()
+    let t = now_t()
     return float(wind_now()) / 1000.0 * (0.7 + 0.2 * sin(t * 47.0) + 0.1 * sin(t * 131.0 + 40.0))
 
 // Rain and snow coming down (#15), drawn into the world a pixel of the art at a time, so the light of the hour falls
@@ -1622,7 +1623,7 @@ def draw_weather():
     let kind, hard = weather_now()
     if hard <= 0 or (kind != "rain" and kind != "snow"): return
     let k = float(hard) / 1000.0
-    let t = gl.time()
+    let t = now_t()
     let wind = gust()
     let rain = kind == "rain"
     let each = int(k * (if rain: 9.0 else: 22.0) + 0.5)  // (a spell comes on a drop at a time)
@@ -1670,7 +1671,7 @@ def draw_weather():
 def draw_breaths():
     if not breaths.length: return
     gl.set_shader("color")
-    let t = gl.time()
+    let t = now_t()
     for(breaths) b:
         let u = ((t + b.phase) % b.every) / 1.6
         if u < 1.0:
@@ -1725,7 +1726,7 @@ def draw_patch(x:float, y:float, look:int, cell:int):
         px(-3.0, -7.0, 2.0, 5.0, float4 { 0.86, 0.66, 0.24, 1.0 })
         px(0.0, -6.0, 2.0, 4.0, float4 { 0.78, 0.56, 0.18, 1.0 })
         if season_now() != "winter":
-            let t = gl.time()
+            let t = now_t()
             for(4) n:
                 let a = t * (2.0 + float(n) * 0.7) + float(n) * 1.7
                 px(floor(cos(a) * 7.0) - 1.0, floor(sin(a * 1.3) * 4.0) - 12.0, 1.0, 1.0, float4 { 0.18, 0.14, 0.06, 1.0 })
@@ -1824,7 +1825,7 @@ def draw_mark(x:float, y:float):
 
 def draw_fire(i:int):
     let p = fires[i]
-    let t = gl.time()
+    let t = now_t()
     gl.set_shader("color")
     gl.translate(p): gl.scale(1.7):
         // the flames, a pixel of the art at a time: a red flame, an orange one inside it and a yellow heart, each a row
@@ -1912,7 +1913,7 @@ def draw_fire_lit(n:int):
 // himself) is laid over it, as light on the ground should be.
 def draw_fire_pools():
     let night = 0.15 + 0.45 * fire_dark()
-    let t = gl.time()
+    let t = now_t()
     let rings = 7
     let sides = 40
     var pos = []::float3
@@ -2593,7 +2594,7 @@ def menu_mill(dt:float):
 
 // The camera while the menu is up: over the men, drifting slowly as if someone stood watching.
 def menu_camera(dt:float):
-    let t = gl.time()
+    let t = now_t()
     // (four tiles back up the lane from the men, so that the village's houses stand in the picture behind them: what
     // they are leaving. Not kept in from the rim, which is where the village is. D-167)
     let to = men_centre() + iso(-4000.0, 0.0) + float2 { sin(t * 4.0) * 40.0, cos(t * 3.0) * 14.0 }
@@ -2938,7 +2939,7 @@ var cam_group = []::int  // the men the view goes with: those given the last ord
 def camera_tick(with_men:bool):
     let ws = float(gl.window_size())
     let m = mouse_px()
-    let sp = CAM_SPEED * ws.y * gl.delta_time() / zoom
+    let sp = CAM_SPEED * ws.y * frame_dt() / zoom
     var d = float2_0
     if gl.button("left") >= 1 or gl.button("a") >= 1: d.x -= 1.0
     if gl.button("right") >= 1 or gl.button("d") >= 1: d.x += 1.0
@@ -2969,7 +2970,7 @@ def camera_tick(with_men:bool):
         let lo = ws * float2 { 0.32, 0.3 }
         let hi = ws * float2 { 0.68, 0.62 }
         let off = float2 { (if s.x < lo.x: s.x - lo.x elif s.x > hi.x: s.x - hi.x else: 0.0), (if s.y < lo.y: s.y - lo.y elif s.y > hi.y: s.y - hi.y else: 0.0) }
-        cam += off / zoom * min(1.0, gl.delta_time() * 2.0)
+        cam += off / zoom * min(1.0, frame_dt() * 2.0)
     // the wheel: a step in or out, about the point under the mouse
     let wheel = gl.mousewheel_delta() + (if gl.button("=") == 1 or gl.button("keypad +") == 1: 1 else: 0) - (if gl.button("-") == 1 or gl.button("keypad -") == 1: 1 else: 0)
     if wheel != 0:
@@ -3424,7 +3425,7 @@ def tour_tick():
 
 // ------------------------------------------------------------------ the start
 
-fatal(gl.window("Smyana", 1600, 900, window_flags(false, not capture and not has_s(args, "windowed"))))
+fatal(gl.window("Smyana", film_size().x, film_size().y, window_flags(false, not capture and not has_s(args, "windowed"))))
 fatal(gl.load_materials(SPRITE_SHADERS, true))
 fatal(gl.load_materials(terrain_shaders(), true))
 fatal(gl.load_materials(cliff_shaders(), true))
@@ -4619,7 +4620,7 @@ def draw_packs():
     shaded_text("Right click an old tree to hide the packs at its foot.", float2 { at.x, at.y + (bh + 11.0) * k }, 0.8)
 
 def draw_guide(dt:float):
-    if phase != "play" or script != "" or shot != "": return
+    if phase != "play" or script != "" or shot != "" or filming: return
     let ws = float(gl.window_size())
     gl.set_shader("color")
     gl.set_font_name("../data/fonts/OldStandard/OldStandard-Regular.ttf")
@@ -4849,7 +4850,7 @@ while gl.frame():
         perf_worst_s = 0.0
         perf_worst = ""
         perf_sim = 0.0
-    let dt = min(gl.delta_time(), 0.1)
+    let dt = min(frame_dt(), 0.1)
     frame_no++
     seen_s += dt
     phase_t += dt
@@ -5063,6 +5064,9 @@ while gl.frame():
     let mp = mouse_px()
     let in_window = mp.x >= 0.0 and mp.y >= 0.0 and mp.x < ws.x and mp.y < ws.y
     cursor_show(if phase != "play" or not selected.length or not in_window: CURSOR_POINT else: hover_cursor())
+    // (filming: the view held where the shot list puts it, or drifting)
+    let fv = film_view()
+    if fv.length: cam = gp(fv[0] * 1000.0, fv[1] * 1000.0)
     if drawing():
         gl.clear(float4 { 0.035, 0.055, 0.04, 1.0 })
         gl.blend(1)
@@ -5093,7 +5097,7 @@ while gl.frame():
             veil(if phase == "arriving" or phase == "menu": 1.0 - phase_t / 1.5 elif phase == "leaving": phase_t / 1.5 else: 0.0)
             if phase != "menu": menu_alpha = max(0.0, menu_alpha - dt / 1.2)
             menu_hover = draw_title(menu_alpha, if phase == "menu": clamp((phase_t - 1.0) / 1.0, 0.0, 1.0) else: menu_alpha)
-        if phase == "play":
+        if phase == "play" and not filming:
             if arg_of("chosen") == "all" and shot != "":  // (for a picture: chosen, and in view)
                 selected = filter(u_id) id: man_of(id) != nil
                 var sum = float2_0
@@ -5116,6 +5120,7 @@ while gl.frame():
         shot_taken = true
         print "shot {shot} at {clock_s} s: {leg_id}, {phase}, tick {tick}"
         if script != "tour": break
+    if film_after_frame(clock_s): break
     wall_s += dt
     if shots_dir != "" and wall_s >= shots_next:
         gl.screenshot("{shots_dir}/{100 + shots_n}.png")

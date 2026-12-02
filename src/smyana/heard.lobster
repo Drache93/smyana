@@ -3,6 +3,7 @@
 // sounds and the music, "said:" a man's words over his head, "clock:" where and when the men are, every half minute.
 
 import game.audio
+import smyana.film
 
 var heard_on = false
 var heard_s = 0.0  // the run's clock in seconds, kept by smyana.lobster
@@ -19,7 +20,7 @@ let CROWD_S = 0.35
 let crowd_at = dictionary<string, float>(64)  // a sound's name: when one of it last played
 let crowd_n = dictionary<string, int>(64)     // and how many have in this breath
 def hear(name:string, db:float, pan:float):
-    let now = gl.time()
+    let now = now_t()
     let last = crowd_at.get(name, -10.0)
     var n = if now - last > CROWD_S: 0 else: crowd_n.get(name, 0)
     if n >= 3 and now - last < 0.1: return
@@ -30,6 +31,7 @@ def hear(name:string, db:float, pan:float):
         let loud = if db > -4.0: "close" elif db > -10.0: "not far off" else: "far off"
         let side = if pan < -0.25: ", to the left" elif pan > 0.25: ", to the right" else: ""
         print "heard: {heard_stamp()} {name}, {loud}{side}"
+    film_sound(name, db + quiet, pan)
     play_sound_at(name, db + quiet, pan)
 
 def heard_line(kind:string, text:string):
