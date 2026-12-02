@@ -61,6 +61,12 @@ def drift(name, log, leg, t0, dur, zoom, size, extra="", who="men"):
     return shot(name, leg, t0, dur, zoom, size, at(log, t0, who), at(log, t0 + dur, who), extra)
 
 
+def through(name, log, leg, t0, dur, zoom, size, extra=""):
+    """Held still where the men are halfway through the shot, so they walk into the frame and out of it (Dominic,
+    2026-12-02: the camera never follows them)."""
+    return shot(name, leg, t0, dur, zoom, size, at(log, t0 + dur / 2), extra=extra)
+
+
 def between(name, log, leg, t0, dur, zoom, size, extra="", lean=0.5):
     """Held between the men and whoever is nearest them, at the middle of the shot (lean 0: on the men, 1: on them)."""
     m, o = at(log, t0 + dur / 2), foe(log, t0 + dur / 2)
@@ -105,24 +111,24 @@ shorts = [
 ]
 film = [
     shot("f01-village", "village_out", 2, 14, 2, L, (6, 52), (10, 48), "script:tour"),
-    drift("f02-lane", "village", "village_out", 38, 10, 2.5, L, "script:tour"),
-    drift("f03-valley", "bvtour", "beech_valley_out", 40, 9, 2.25, L, "script:tour"),
-    drift("f04-stream", "bvtour", "beech_valley_out", 84, 9, 2.5, L, "script:tour"),
-    drift("f05-firs", "firs", "fir_woods_out", 60, 10, 2.25, L, "script:tour"),
-    drift("f06-firs-gold", "firs", "fir_woods_out", 130, 9, 2.25, L, "script:tour"),
+    through("f02-lane", "village", "village_out", 38, 10, 2.5, L, "script:tour"),
+    through("f03-valley", "bvtour", "beech_valley_out", 40, 9, 2.25, L, "script:tour"),
+    through("f04-stream", "bvtour", "beech_valley_out", 84, 9, 2.5, L, "script:tour"),
+    through("f05-firs", "firs", "fir_woods_out", 60, 10, 2.25, L, "script:tour"),
+    through("f06-firs-gold", "firs", "fir_woods_out", 130, 9, 2.25, L, "script:tour"),
     shot("f07-gorge-high", "gorge_out", 40, 10, 2, L, (55, 44), (60, 49), "script:tour"),
     shot("f08-ford", "gorge_out", 106, 9, 2.75, L, at("gorge", 116), extra="script:tour"),
-    drift("f09-ruins", "ruins", "ruins_out", 90, 9, 2.25, L, "script:tour"),
-    shot("f10-fire", "beech_valley_out", 334, 10, 3, L, (79.3, 44.5), extra=FIGHT),
-    shot("f12-ridge", "ridge", 24, 10, 2.25, L, at("ridge", 30), extra=FIGHT),
+    through("f09-ruins", "ruins", "ruins_out", 90, 9, 2.25, L, "script:tour"),
+    shot("f10-fire", "beech_valley_out", 318, 10, 3, L, (93.2, 38.4), extra=CALM),
+    shot("f12-ridge", "ridge", 112, 12, 2.75, L, (17.4, 82.7), extra=FIGHT),
     between("f12b-pass-night", "ridge", "ridge", 214, 10, 2.75, L, FIGHT),
-    drift("f11-pass", "pass", "pass_out", 150, 9, 2.25, L, "script:tour"),
-    drift("f13-ruins-snow", "ruinsh", "ruins_home", 4, 9, 2.25, L, "script:tour"),
-    drift("f14-gorge-snow", "ruinsh", "ruins_home", 160, 9, 2.25, L, "script:tour"),
-    drift("f15-firs-white", "gorgeh", "gorge_home", 80, 9, 2.25, L, "script:tour"),
-    drift("f16-melt", "firsh", "fir_woods_home", 60, 9, 2.25, L, "script:tour"),
-    drift("f17-leaf", "firsh", "fir_woods_home", 150, 9, 2.5, L, "script:tour"),
-    drift("f18-home-lane", "bvh", "beech_valley_home", 160, 14, 2.5, L, "script:tour"),
+    through("f11-pass", "pass", "pass_out", 150, 9, 2.25, L, "script:tour"),
+    through("f13-ruins-snow", "ruinsh", "ruins_home", 4, 9, 2.25, L, "script:tour"),
+    through("f14-gorge-snow", "ruinsh", "ruins_home", 160, 9, 2.25, L, "script:tour"),
+    through("f15-firs-white", "gorgeh", "gorge_home", 80, 9, 2.25, L, "script:tour"),
+    through("f16-melt", "firsh", "fir_woods_home", 60, 9, 2.25, L, "script:tour"),
+    through("f17-leaf", "firsh", "fir_woods_home", 150, 9, 2.5, L, "script:tour"),
+    through("f18-home-lane", "bvh", "beech_valley_home", 160, 14, 2.5, L, "script:tour"),
     {"name": "f19-after", "args": "leg:beech_valley_home zoom:2.25 script:tour", "from": 200, "for": 30, "size": L},
 ]
 for s in shorts + film:

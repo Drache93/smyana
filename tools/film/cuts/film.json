@@ -1,0 +1,340 @@
+{
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "clips": [
+  {
+   "dir": "/home/user/film/shots/f01-village",
+   "from": 0,
+   "len": 13,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f02-lane",
+   "from": 1,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f03-valley",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f04-stream",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f05-firs",
+   "from": 0,
+   "len": 9.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f06-firs-gold",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f07-gorge-high",
+   "from": 0,
+   "len": 9.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f08-ford",
+   "from": 1,
+   "len": 7.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f09-ruins",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f10-fire",
+   "from": 0,
+   "len": 9.5,
+   "mix": 1.2,
+   "gamma": 1.25
+  },
+  {
+   "dir": "/home/user/film/shots/f11-pass",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f12-ridge",
+   "from": 0,
+   "len": 11.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f12b-pass-night",
+   "from": 0,
+   "len": 9.5,
+   "mix": 1.2,
+   "gamma": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f13-ruins-snow",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f14-gorge-snow",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f15-firs-white",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f16-melt",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f17-leaf",
+   "from": 0,
+   "len": 8.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f18-home-lane",
+   "from": 0,
+   "len": 13.5,
+   "mix": 1.2
+  },
+  {
+   "dir": "/home/user/film/shots/f19-after",
+   "from": 2,
+   "len": 16
+  }
+ ],
+ "music": [
+  {
+   "track": "21_leaving_the_village",
+   "at": 0,
+   "from": 0,
+   "len": 43.0,
+   "in": 2,
+   "out": 3,
+   "db": -4
+  },
+  {
+   "track": "03_autumn_day",
+   "at": 42.0,
+   "from": 0,
+   "len": 45.8,
+   "in": 2,
+   "out": 3,
+   "db": -5
+  },
+  {
+   "track": "06_winter_day",
+   "at": 86.8,
+   "from": 0,
+   "len": 41.5,
+   "in": 2,
+   "out": 3,
+   "db": -5
+  },
+  {
+   "track": "22_homecoming",
+   "at": 127.3,
+   "from": 0,
+   "len": 42.9,
+   "in": 2,
+   "out": 5,
+   "db": -3
+  }
+ ],
+ "amb": [
+  {
+   "name": "amb_birds",
+   "at": 0,
+   "len": 42.0,
+   "db": -20
+  },
+  {
+   "name": "amb_stream",
+   "at": 26.4,
+   "len": 8,
+   "db": -16
+  },
+  {
+   "name": "amb_fire",
+   "at": 71.2,
+   "len": 9,
+   "db": -16
+  },
+  {
+   "name": "amb_wind",
+   "at": 79.5,
+   "len": 47.8,
+   "db": -18
+  },
+  {
+   "name": "amb_birds",
+   "at": 127.3,
+   "len": 42.9,
+   "db": -20
+  }
+ ],
+ "sfx_db": -4,
+ "words": [
+  {
+   "text": "Summer",
+   "at": 1.5,
+   "len": 4,
+   "y": 0.2,
+   "size": 0.06
+  },
+  {
+   "text": "I looked back from the top of the lane and you were still at the gate.",
+   "at": 13.3,
+   "len": 5.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "The stream was low and easy to cross.",
+   "at": 27.4,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "The trees here are older than the village. We look very small under them.",
+   "at": 34.7,
+   "len": 6.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Autumn",
+   "at": 42.8,
+   "len": 4,
+   "y": 0.2,
+   "size": 0.06
+  },
+  {
+   "text": "They say the river in the gorge is high, and the bridge is old.",
+   "at": 50.8,
+   "len": 5.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "The stones are cut so well that the water still runs off them.",
+   "at": 64.9,
+   "len": 5.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "I think of you at every fire.",
+   "at": 72.7,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "The pass is ahead, and the wind comes down it cold.",
+   "at": 80.5,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Winter",
+   "at": 87.6,
+   "len": 4,
+   "y": 0.2,
+   "size": 0.06
+  },
+  {
+   "text": "It smells of snow up here.",
+   "at": 91.8,
+   "len": 4.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "There were riders on it. We turned for home.",
+   "at": 98.1,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Tonight we sleep among the old stones, out of the wind.",
+   "at": 106.4,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Every step now is a step toward you.",
+   "at": 121.0,
+   "len": 5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Spring",
+   "at": 128.1,
+   "len": 4,
+   "y": 0.2,
+   "size": 0.06
+  },
+  {
+   "text": "Lower down the snow is going, and I heard water under it.",
+   "at": 131.9,
+   "len": 4.2,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "The beeches next, and then our own valley.",
+   "at": 143.9,
+   "len": 5.5,
+   "y": 0.82,
+   "size": 0.034
+  },
+  {
+   "text": "Смяна",
+   "at": 161.2,
+   "len": 8,
+   "y": 0.45,
+   "size": 0.09,
+   "out": 0.01
+  },
+  {
+   "text": "Shift, or change. Play it free in your browser.",
+   "at": 162.2,
+   "len": 7,
+   "y": 0.55,
+   "size": 0.032,
+   "out": 0.01
+  }
+ ],
+ "fade_in": 1.5,
+ "fade_out": 2.0
+}
