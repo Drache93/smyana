@@ -63,6 +63,7 @@ let shot = arg_of("shot")
 let shot_at = if arg_of("at") != "": string_to_float(arg_of("at")) else: 4.0
 let script = arg_of("script")  // "tour": the men walk the whole route by themselves (captures, and timing the loads); "play": the same, and they fight what they meet, logging the run (a fast playthrough, with fast:)
 meal_log = script == "play"
+meets_off = arg_of("calm") != ""  // (calm:1, for a quiet film: no chance meetings)
 heard_on = (find(args) a: a == "heard") >= 0
 // fast:<n>: the sim runs n times as fast as the clock, the picture drawn as usual (a playthrough in minutes, Dominic
 // 2026-11-12: "very fast playthroughs where we speed it up loads and shoot through everything really quickly")

@@ -69,6 +69,7 @@ def between(name, log, leg, t0, dur, zoom, size, extra="", lean=0.5):
 
 P, L = "1080x1920", "1920x1080"
 FIGHT = "script:play spare:1"
+CALM = "script:play spare:1 calm:1"
 shorts = [
     # 1: one clearing through a year, held still
     *[shot(f"s1-{n}", "beech_valley_out", fr, du, 2.5, P, (58, 40), extra=f"script:tour hour:13 year:{y}")
@@ -81,9 +82,10 @@ shorts = [
     between("s2-foe", "bvplay", "beech_valley_out", 662, 8, 4, P, FIGHT, lean=0.9),
     between("s2-smoke", "bvplay", "beech_valley_out", 670, 10, 2.75, P, FIGHT),
     # 3: the first fire, in the beech valley
-    drift("s3-dusk", "bvplay", "beech_valley_out", 214, 10, 2.75, P, FIGHT),
-    shot("s3-light", "beech_valley_out", 296, 14, 2.75, P, (79.5, 45.5), extra=FIGHT),
-    shot("s3-night", "beech_valley_out", 330, 16, 3, P, (79.3, 44.5), extra=FIGHT),
+    # (a quiet night with no patrol about, calm:1, from the bvcalm scouting: they come in at dusk and camp at 93,38)
+    shot("s3-dusk", "beech_valley_out", 262, 14, 2.5, P, (94.6, 38.9), extra=CALM),
+    shot("s3-light", "beech_valley_out", 284, 14, 2.75, P, (93.4, 38.5), extra=CALM),
+    shot("s3-night", "beech_valley_out", 318, 16, 3, P, (93.2, 38.4), extra=CALM),
     # 4: the broken bridge, the crossing kept short
     shot("s4-bridge", "gorge_out", 40, 8, 2.25, P, (56, 44), (59, 49), "script:tour"),
     shot("s4-wade", "gorge_out", 108, 10, 3, P, at("gorge", 118), extra="script:tour"),

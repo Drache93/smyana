@@ -71,22 +71,22 @@
  },
  {
   "name": "s3-dusk",
-  "args": "leg:beech_valley_out zoom:2.75 look:74.68,46.62 pan:78.25,47.19 script:play spare:1",
-  "from": 214,
-  "for": 10,
+  "args": "leg:beech_valley_out zoom:2.5 look:94.60,38.90 script:play spare:1 calm:1",
+  "from": 262,
+  "for": 14,
   "size": "1080x1920"
  },
  {
   "name": "s3-light",
-  "args": "leg:beech_valley_out zoom:2.75 look:79.50,45.50 script:play spare:1",
-  "from": 296,
+  "args": "leg:beech_valley_out zoom:2.75 look:93.40,38.50 script:play spare:1 calm:1",
+  "from": 284,
   "for": 14,
   "size": "1080x1920"
  },
  {
   "name": "s3-night",
-  "args": "leg:beech_valley_out zoom:3 look:79.30,44.50 script:play spare:1",
-  "from": 330,
+  "args": "leg:beech_valley_out zoom:3 look:93.20,38.40 script:play spare:1 calm:1",
+  "from": 318,
   "for": 16,
   "size": "1080x1920"
  },
