@@ -32,3 +32,9 @@ After the first fix:
 - No wolves are shot on film. The fights are with the Ottomans, both sides firing, and with `spare:1` no one dies on
   screen (D-237).
 - "The trees here are older than the village" goes over the tall firs in the season film.
+
+## 2026-12-03, 06:10 UTC, on the season film
+
+> Start of the video shows too much of the village, meaning we see black of.esgr of game world. Please start further down where the game.normally starts. I dont like always saying "shift or change" reads badly unless explaining the word. So just say at the ent the Cyrillic and then in the text below. Smyana, download etc.
+
+What changed (Claude): the opening now starts from the game's own first view, and the end card is Смяна with "Smyana", "Play it free in your browser, or download it for Mac" and the itch address below. Short 1 keeps "Смяна means shift, or change", because there it explains the word.
