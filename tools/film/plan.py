@@ -110,7 +110,8 @@ shorts = [
     shot("s6-dusk", "ridge", 158, 16, 2.5, P, (105.0, 23.4), extra=FIGHT),
 ]
 film = [
-    shot("f01-village", "village_out", 2, 14, 2, L, (6, 52), (10, 48), "script:tour"),
+    # (from where the game itself starts, drifting away from the world's edge: Dominic, 2026-12-03)
+    shot("f01-village", "village_out", 2, 14, 2, L, (10, 45.93), (12.5, 47.5), "script:tour"),
     through("f02-lane", "village", "village_out", 38, 10, 2.5, L, "script:tour"),
     through("f03-valley", "bvtour", "beech_valley_out", 40, 9, 2.25, L, "script:tour"),
     through("f04-stream", "bvtour", "beech_valley_out", 84, 9, 2.5, L, "script:tour"),

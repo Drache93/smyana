@@ -1,7 +1,7 @@
 [
  {
   "name": "f01-village",
-  "args": "leg:village_out zoom:2 look:6.00,52.00 pan:10.00,48.00 script:tour",
+  "args": "leg:village_out zoom:2 look:10.00,45.93 pan:12.50,47.50 script:tour",
   "from": 2,
   "for": 14,
   "size": "1920x1080"
