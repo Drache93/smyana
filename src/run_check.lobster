@@ -4,7 +4,6 @@
 // one map per place, the men, their loads and the clock carried across, the place remembered. Every leg's walking time
 // and every load is printed at the end, to keep in the archive. Run from src/: lobster run_check.lobster (./check.sh
 // does).
-import from "../creel/src"
 import smyana.sim
 
 var failed = 0

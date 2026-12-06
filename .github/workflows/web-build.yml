@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [".github/workflows/web-build.yml", "tools/web/**"]
+    paths: [".github/workflows/web-build.yml", "tools/web/**", "tools/creel.sh"]
 permissions:
   contents: read
 env:
@@ -21,8 +21,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - name: Creel, installed (tools/creel.sh finds it)
+        run: npm install -g github:Casaide/creel
       - name: What Lobster needs to build
         run: sudo apt-get update && sudo apt-get install -y cmake g++ libgl1-mesa-dev libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libegl1-mesa-dev libdbus-1-dev libudev-dev libdrm-dev libgbm-dev zip
       - name: Lobster, with the browser's fixes

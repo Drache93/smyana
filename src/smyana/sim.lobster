@@ -1,6 +1,6 @@
-// Creel's sim and match setup, in the order they must be imported (creel/examples/plain/src/sim_only.lobster), then
+// Creel's sim and match setup, in the order they must be imported (Creel's examples/plain/src/sim_modules.lobster), then
 // Smyana's own sim-side modules. No window: the game (smyana.lobster) and the headless check (run_check.lobster)
-// both start from this. The program that imports it says where Creel is first: import from "../creel/src".
+// both start from this. Creel's folders are on the import path (the creel command puts them there: creel.json).
 import std
 import vec
 import dictionary
@@ -29,6 +29,8 @@ import lib.heal
 import lib.heroes
 import lib.match
 import lib.trade
+import lib.recipes
+import lib.carry
 import lib.animals
 import lib.bridges
 import lib.walls
@@ -42,11 +44,14 @@ import lib.expand
 import lib.bot
 import lib.walls_ai
 import lib.world
+import lib.scenario
 import gen.mods
-import hooks.active
 import gen.setup
 import gen.modes
 import gen.start
+import lua.lua
+import lua.api
+import hooks.active
 import gen.reset
 import smyana.route
 import smyana.paths
@@ -59,4 +64,6 @@ import smyana.packs
 import smyana.knowledge
 import smyana.woods
 import smyana.finds
+import strategy  // (the strategy addon, then fog: they install their systems, commands and Lua last, Creel #265)
+import visibility
 let SMYANA_VERSION = "0.1.0"

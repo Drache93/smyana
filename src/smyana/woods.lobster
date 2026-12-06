@@ -59,12 +59,12 @@ def woods_grow():
                 keep[c] = true
                 keep[(y + d.y) * W + x + d.x] = true
     // (a patrol's road through the place: it is a road, walked)
-    let road = glist(gobj(leg_now(), "patrol"), "road")
-    for(road.length / 2 - 1) k:
-        let x0 = as_int(road[k * 2])
-        let y0 = as_int(road[k * 2 + 1])
-        let x1 = as_int(road[k * 2 + 2])
-        let y1 = as_int(road[k * 2 + 3])
+    let way = glist(gobj(leg_now(), "patrol"), "road")
+    for(way.length / 2 - 1) k:
+        let x0 = as_int(way[k * 2])
+        let y0 = as_int(way[k * 2 + 1])
+        let x1 = as_int(way[k * 2 + 2])
+        let y1 = as_int(way[k * 2 + 3])
         let n = max(abs(x1 - x0), abs(y1 - y0))
         for(n + 1) s:
             let x = x0 + (x1 - x0) * s / max(1, n)

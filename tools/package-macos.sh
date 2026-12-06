@@ -7,6 +7,7 @@ set -e
 LOB="$1"
 OUT="$2"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CREEL_DIR="$("$ROOT/tools/creel.sh")"
 [ -x "$LOB/bin/lobster" ] || { echo "no lobster binary at $LOB/bin/lobster"; exit 1; }
 rm -rf "$OUT/Smyana"
 mkdir -p "$OUT/Smyana/lobster/bin" "$OUT/Smyana/creel"
@@ -14,18 +15,21 @@ cp "$LOB/bin/lobster" "$OUT/Smyana/lobster/bin/"
 cp -R "$LOB/modules" "$LOB/data" "$OUT/Smyana/lobster/"
 cp "$LOB/dev/LICENSE.txt" "$OUT/Smyana/lobster/LICENSE.txt" 2>/dev/null || true
 for d in src data assets baked art; do cp -R "$ROOT/$d" "$OUT/Smyana/$d"; done
-cp -R "$ROOT/creel/src" "$OUT/Smyana/creel/src"
-for f in LICENSE NOTICE README.md LOBSTER_VERSION; do cp "$ROOT/creel/$f" "$OUT/Smyana/creel/" 2>/dev/null || true; done
+cp -R "$CREEL_DIR/src" "$OUT/Smyana/creel/src"
+mkdir -p "$OUT/Smyana/creel/addons"
+for a in $("$ROOT/tools/creel.sh" addons); do cp -R "$CREEL_DIR/addons/$a" "$OUT/Smyana/creel/addons/$a"; done
+for f in LICENSE NOTICE README.md LOBSTER_VERSION; do cp "$CREEL_DIR/$f" "$OUT/Smyana/creel/" 2>/dev/null || true; done
+IMPORTS="$("$ROOT/tools/creel.sh" imports ../creel)"
 find "$OUT/Smyana" -name "__pycache__" -prune -exec rm -rf {} +
 find "$OUT/Smyana/art" -name "*.py" -delete
 cp "$ROOT/README.md" "$OUT/Smyana/README.md"
 for f in LICENSE CREDITS.md; do [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$OUT/Smyana/"; done
-cat >"$OUT/Smyana/Smyana.command" <<'RUN'
+cat >"$OUT/Smyana/Smyana.command" <<RUN
 #!/bin/sh
 # Smyana: double-click to play. (The first time, macOS may ask: right-click this file, Open, Open.)
-cd "$(dirname "$0")" || exit 1
+cd "\$(dirname "\$0")" || exit 1
 mkdir -p bake_cache baked
-cd src && exec ../lobster/bin/lobster smyana.lobster -- "$@"
+cd src && exec ../lobster/bin/lobster $IMPORTS smyana.lobster -- "\$@"
 RUN
 chmod +x "$OUT/Smyana/Smyana.command" "$OUT/Smyana/lobster/bin/lobster"
 cat >"$OUT/Smyana/HOW TO PLAY.txt" <<'TXT'

@@ -71,13 +71,19 @@ Font License; [`CREDITS.md`](CREDITS.md) lists them.
 | [`docs/game-off-2026-rules.md`](docs/game-off-2026-rules.md) | The competition's rules and deadline (1 December 2026) |
 | [`src/`](src/) | The game, in Lobster, on Creel (`smyana.lobster` is the program) |
 | [`data/`](data/) | The game's data: terrain, the men, the places, [`route.json`](data/route.json) |
-| [`creel/`](https://github.com/Casaide/creel) | The engine, as a git submodule |
+| [`creel.json`](creel.json) | Which Creel addons the game uses, its programs and its check (Creel is installed, not kept here) |
 | [`tools/`](tools/) | Scripts that write the grey-box places, the men's bodies and the reset code |
 | [`art/`](art/) | The men's voxel art |
 | [`archive/`](archive/) | How the game was made: pictures, notes, decisions, and why |
 | [`archive/engine/`](archive/engine/) | Changes made to the Creel engine for this game |
 
 ## Development
+
+Smyana runs on the installed [Creel](https://github.com/Casaide/creel), once per computer:
+
+```sh
+npm install -g github:Casaide/creel   # or npm link in a clone of it
+```
 
 `./play.sh` and `./check.sh` find Lobster by themselves ([`tools/lobster.sh`](tools/lobster.sh)):
 `LOBSTER=/path/to/bin/lobster` if it is set, else `~/Dev/lobster/bin/lobster`, else the one built

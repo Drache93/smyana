@@ -3,7 +3,8 @@
 #   tools/lobster.sh          the lobster binary
 #   tools/lobster.sh fmt      the same, making sure lobsterfmt is built beside it (for src/lint.sh)
 # Order: $LOBSTER if it is set and runs; ~/Dev/lobster/bin/lobster if it is there; else .lobster/ in this repo, a
-# clone of the Drache93/lobster fork at the commit in creel/LOBSTER_VERSION, built with cmake (a few minutes, once).
+# clone of the Drache93/lobster fork at the commit in Creel's LOBSTER_VERSION (tools/creel.sh finds Creel), built with
+# cmake (a few minutes, once).
 # Everything it says goes to stderr; only the path goes to stdout.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 want_fmt="$1"
@@ -27,8 +28,8 @@ if [ -n "$missing" ]; then
 	say "Then run this again."
 	exit 1
 fi
-[ -f "$ROOT/creel/LOBSTER_VERSION" ] || (cd "$ROOT" && git submodule update --init >&2) || exit 1
-ver="$(cat "$ROOT/creel/LOBSTER_VERSION")"
+CREEL_DIR="$("$ROOT/tools/creel.sh")" || exit 1
+ver="$(cat "$CREEL_DIR/LOBSTER_VERSION")"
 say "Fetching and building Lobster (once, a few minutes) into $L ..."
 if [ ! -d "$L/.git" ]; then git clone https://github.com/Drache93/lobster "$L" >&2 || exit 1; fi
 git -C "$L" fetch -q origin >&2

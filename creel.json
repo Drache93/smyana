@@ -1,0 +1,20 @@
+{
+  "name": "smyana",
+  "cwd": "src",
+  "main": "smyana.lobster",
+  "check": [
+    "smyana.lobster",
+    "run_check.lobster"
+  ],
+  "tests": {
+    "route": [
+      "{lobster}",
+      "run_check.lobster"
+    ]
+  },
+  "addons": {
+    "strategy": "0.1.0",
+    "fog": "0.1.0",
+    "iso": "0.1.0"
+  }
+}
