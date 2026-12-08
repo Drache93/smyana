@@ -16,9 +16,10 @@ elif ! command -v creel >/dev/null 2>&1; then
 	echo "  npm install -g github:Casaide/creel     (or npm link in a clone of Casaide/creel)" >&2
 	exit 1
 else
-	dir="$(creel doctor 2>&1 | sed -n 's/^creel: //p' | head -n 1)"
-	if [ -z "$dir" ] || [ ! -f "$dir/LOBSTER_VERSION" ]; then
-		echo "creel doctor didn't say where Creel is" >&2
+	# (the creel command is Creel's bin/creel.js, linked from npm's bin folder: doctor's wording changes, the link doesn't)
+	dir="$(node -e 'console.log(require("path").resolve(require("fs").realpathSync(process.argv[1]), "../.."))' "$(command -v creel)")"
+	if [ ! -f "$dir/LOBSTER_VERSION" ]; then
+		echo "the creel command at $(command -v creel) isn't in a Creel ($dir has no LOBSTER_VERSION)" >&2
 		exit 1
 	fi
 fi
