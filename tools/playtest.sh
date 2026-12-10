@@ -11,6 +11,7 @@
 # What the log's names mean, for a player who cannot hear: tools/playtest-key.md.
 # Needs Xvfb, xdotool and ImageMagick's import. LOBSTER as for play.sh. PLAYTEST_DIR: where it keeps its files.
 LOBSTER="$("$(dirname "$0")/lobster.sh")" || exit 1
+IMPORTS="$("$(dirname "$0")/creel.sh" imports)" || exit 1
 DIR="${PLAYTEST_DIR:-/tmp/smyana-playtest}"
 export DISPLAY=:77
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,7 +23,7 @@ start)
 	setsid Xvfb :77 -screen 0 1600x900x24 >/dev/null 2>&1 </dev/null &
 	echo $! >"$DIR/xvfb.pid"
 	sleep 1
-	(cd "$ROOT/src" && exec setsid stdbuf -oL "$LOBSTER" smyana.lobster -- windowed heard "$@" >"$DIR/game.log" 2>&1 </dev/null) &
+	(cd "$ROOT/src" && exec setsid stdbuf -oL "$LOBSTER" $IMPORTS smyana.lobster -- windowed heard "$@" >"$DIR/game.log" 2>&1 </dev/null) &
 	echo $! >"$DIR/game.pid"
 	# (till the game says it has started, a minute at most)
 	n=0

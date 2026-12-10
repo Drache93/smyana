@@ -230,10 +230,10 @@ def threats_landed() -> [Landed]:
 // A patrol of n men set on its road (x, y pairs, milli-tiles), at its first point.
 // A road's points (sim units, x, y, ...) each moved onto walkable ground if it falls on a tree or a rock: the nearest
 // open tile within a few (the woods grow round a place's roads, but a road given by hand may not know where they are).
-def road_on_open(road:[int]) -> [int]:
-    let out = copy(road)
-    for(road.length / 2) k:
-        let c = cell_of(road[k * 2], road[k * 2 + 1])
+def road_on_open(way:[int]) -> [int]:
+    let out = copy(way)
+    for(way.length / 2) k:
+        let c = cell_of(way[k * 2], way[k * 2 + 1])
         if walks[0][c] != 1:
             var best = -1
             var bd = 1 << 30
@@ -254,30 +254,30 @@ def road_on_open(road:[int]) -> [int]:
     return out
 
 def patrol_spawn(road_given:[int], n:int, mounted:bool = false, go:bool = true) -> int:
-    let road = road_on_open(road_given)
+    let way = road_on_open(road_given)
     let k = type_of_slot(1, if mounted: "rider" else: "patrol")
-    if k < 0 or road.length < 4: return -1
+    if k < 0 or way.length < 4: return -1
     let ids = []::int
-    let dx = road[2] - road[0]
-    let dy = road[3] - road[1]
+    let dx = way[2] - way[0]
+    let dy = way[3] - way[1]
     let len = max(1, int(sqrt(float(dx * dx + dy * dy))))
     let nlooks = gstrs(patrol_cfg(), "looks").length
-    let reach = reach_from(k, cell_of(road[2], road[3]))
+    let reach = reach_from(k, cell_of(way[2], way[3]))
     for(n) m:
         // (in a knot at the road's start, three abreast, on along the way they go: on the road, so none is set down in
         // a pocket of the wood he can't walk out of)
         let ahead = (n / 3 - m / 3) * 800
         let side = (m % 3 - 1) * 700
-        let x, y = reachable_near(reach, road[0] + dx * ahead / len - dy * side / len, road[1] + dy * ahead / len + dx * side / len)
+        let x, y = reachable_near(reach, way[0] + dx * ahead / len - dy * side / len, way[1] + dy * ahead / len + dx * side / len)
         let i = add_unit(1, k, x, y)
         u_posture[i] = PASSIVE  // (they fire at what they see, not at all Creel's sight finds: patrol_think)
         ids.push(u_id[i])
         patrol_looks.set(u_id[i], (m * 7 + 3) % max(1, nlooks))
         if mounted: riding.set(u_id[i], 1)
     grow_scratch()
-    let p = Patrol { ids, road, n, mounted: mounted }
+    let p = Patrol { ids, way, n, mounted: mounted }
     patrols.push(p)
-    if go: patrol_walk(p, road[2], road[3])
+    if go: patrol_walk(p, way[2], way[3])
     return patrols.length - 1
 
 // The tiles a unit of kind k of the patrol's side can walk to from cell c (1), and those it can't (0).
@@ -592,8 +592,8 @@ def threats_tick():
         men_fight()
 
 // A patrol that sets out on its road after so many seconds in the place (a leg's "patrol": "after_s").
-def patrol_later(road:[int], n:int, after_s:int, mounted:bool = false, trail:bool = false):
-    patrol_due = road
+def patrol_later(way:[int], n:int, after_s:int, mounted:bool = false, trail:bool = false):
+    patrol_due = way
     patrol_due_n = n
     patrol_due_at = tick + max(0, after_s) * TICK_HZ
     patrol_due_mounted = mounted

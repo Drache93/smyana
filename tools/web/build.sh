@@ -14,7 +14,8 @@ OUT="$ROOT/build/web"
 EMDIR="$LOBSTER_DIR/dev/emscripten"
 
 # The game as C++ (the compiler must run from the Lobster checkout's root).
-(cd "$LOBSTER_DIR" && bin/lobster --silent --cpp "$ROOT/src/smyana.lobster")
+IMPORTS="$("$ROOT/tools/creel.sh" imports)"
+(cd "$LOBSTER_DIR" && bin/lobster --silent $IMPORTS --cpp "$ROOT/src/smyana.lobster")
 
 # The files the game reads, where it reads them: it asks for ../data and so on from src/, which from the browser's
 # root folder is /data. Lobster's own shaders go in data/shaders.

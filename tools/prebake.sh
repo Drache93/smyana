@@ -6,5 +6,6 @@
 LOBSTER="$("$(dirname "$0")/lobster.sh")" || exit 1
 cd "$(dirname "$0")/.." || exit 1
 rm -rf baked && mkdir -p baked bake_cache
-cd src && "$LOBSTER" smyana.lobster -- windowed prebake music:off 2>&1 | grep -E "^prebake|^start|error"
-ls ../baked | wc -l | xargs echo "baked files:"
+export LOBSTER
+creel lobster smyana.lobster -- windowed prebake music:off 2>&1 | grep -E "^prebake|^start|error"
+ls baked | wc -l | xargs echo "baked files:"

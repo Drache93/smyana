@@ -4,3 +4,4 @@ __pycache__/
 sound/out/
 build/
 .lobster/
+.lint_*.lobster

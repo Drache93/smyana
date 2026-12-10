@@ -234,3 +234,21 @@ def bake_riders(between):
     vx_stand = false
     men_bake_look(false)
     sheet_finish(s, MEN_DRAW_K, true)
+
+// Is unit i walking this tick (by its own order: the crowd's pushes move it too, and don't count), and the way it then
+// faces, from d: where it's making for, or the way its marching block goes while it keeps up with it. (px, py): where it
+// was. Creel's iso addon has the same for its own drawing (game/world_draw); Smyana draws its men itself.
+let MEN_WITH_BLOCK = 400  // milli-tiles from its place: nearer than this a man in a block is only keeping up with it
+
+def men_with_block(i:int) -> bool:
+    let b = u_block[i] - 1
+    return b >= 0 and fb_state[b] == BLOCK_MARCHING and fb_held[b] == 0 and u_foe[i] == 0 and
+        dist2(u_x[i], u_y[i], fb_x[b] + u_bx[i], fb_y[b] + u_by[i]) <= MEN_WITH_BLOCK * MEN_WITH_BLOCK and
+        u_vx[i] * fb_dx[b] + u_vy[i] * fb_dy[b] >= abs(u_vx[i] * fb_dy[b] - u_vy[i] * fb_dx[b])
+
+def unit_walk(i:int, d:int, px:int, py:int) -> bool, int:
+    if u_moving[i] != 1 or (px == u_x[i] and py == u_y[i]): return false, d
+    let b = u_block[i] - 1
+    let way = if men_with_block(i): iso(float(fb_dx[b]), float(fb_dy[b])) else: iso(float(u_wx[i] - u_x[i]), float(u_wy[i] - u_y[i]))
+    let nd = dir_settled(d, way)
+    return true, if nd >= 0: nd else: d

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes data/ground/atlas.png: the ground's textures for Creel's terrain shader. 1024 x 1024, sixteen tiles of
 256 px that wrap, a texel an art pixel; alpha is the texel's height (the shader lets the higher of two grounds show
-along their edge). Tile numbers are the shader's (creel/src/game/ground.lobster).
+along their edge). Tile numbers are the shader's (Creel's iso addon, addons/iso/game/ground.lobster).
 A first pass in the Rhodopes' colours, made here and not copied from anywhere: mossy greens, beech-leaf litter, grey
 gneiss. Run from the repo's root: python3 tools/ground_atlas.py (numpy and Pillow)."""
 import numpy as np

@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: [".github/workflows/macos-build.yml", "tools/package-macos.sh", "tools/lobster.sh", "play.sh"]
+    paths: [".github/workflows/macos-build.yml", "tools/package-macos.sh", "tools/lobster.sh", "tools/creel.sh", "play.sh"]
 permissions:
   contents: read
 jobs:
@@ -17,8 +17,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+      - name: Creel, installed (tools/creel.sh finds it)
+        run: npm install -g github:Casaide/creel
       - name: Lobster, as a player's first ./play.sh gets it (tools/lobster.sh)
         run: |
           env -u LOBSTER tools/lobster.sh
@@ -26,7 +26,7 @@ jobs:
       - name: The route plays through with no window
         run: |
           cd src
-          ../.lobster/bin/lobster run_check.lobster 2>&1 | grep -v 'warning:' | tee /dev/stderr | grep -q '^run_check: ok$'
+          ../.lobster/bin/lobster $(../tools/creel.sh imports) run_check.lobster 2>&1 | grep -v 'warning:' | tee /dev/stderr | grep -q '^run_check: ok$'
       - name: Package
         run: tools/package-macos.sh "$PWD/.lobster" "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4

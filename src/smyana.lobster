@@ -5,7 +5,6 @@
 // No panels or bars (D-021): what there is to read is in the world. Left click or drag picks men, right click sends
 // them (onto a young tree: fell it), the arrows or WASD move the camera, the wheel zooms, F finds the men, Space pauses.
 // It opens on the menu: the men in the wood, alive, under the game's name; Start and the name fades away (#86).
-import from "../creel/src"
 import color
 import gl
 import texture
@@ -25,7 +24,7 @@ import game.fog_look
 import game.ground
 import game.doodads
 import game.fx
-import game.topbar_fit
+import game.text_fit
 import game.ui
 import game.text_cache
 import game.levels
@@ -51,6 +50,10 @@ import smyana.camp
 import smyana.music
 import smyana.ambience
 import smyana.cursors
+
+// Creel's game/fx draws its floating texts with the HUD kit's edged text (game/hud_kit), which needs the RTS view's
+// state. Smyana draws no floating texts (no draw_float_texts), so it has none of the kit: this only lets fx compile.
+def tb_text_edged(at:float2, s:string, size:int, col:float4, font:int): return
 
 // ------------------------------------------------------------------ what it was started with
 
@@ -3590,8 +3593,8 @@ if arg_of("fight") != "":
         u_x[i] = xy[0] * TILE + 500 - (i % 4) * 900
         u_y[i] = xy[1] * TILE + 500 + (i / 4) * 900 - 2000
     for(u_id) id, i: send_men([ id ], u_x[i], u_y[i])
-    let road = [ xy[0] + 24, xy[1] - 14, xy[0] + 6, xy[1], xy[0], xy[1] + 26 ]
-    patrol_spawn(map(road) v: v * TILE + TILE / 2, if xy.length > 2: xy[2] else: 7)
+    let way = [ xy[0] + 24, xy[1] - 14, xy[0] + 6, xy[1], xy[0], xy[1] + 26 ]
+    patrol_spawn(map(way) v: v * TILE + TILE / 2, if xy.length > 2: xy[2] else: 7)
     p_id = []
 // wolves:<x>,<y>[,<n>[,bold]]: a pack of n (5) set down on that tile, following the men; bold: winter's, which go for
 // a man on his own at night (docs/threats.md, #60)
