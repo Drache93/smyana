@@ -24,7 +24,7 @@ import game.fog_look
 import game.ground
 import game.doodads
 import game.fx
-import game.topbar_fit
+import game.text_fit
 import game.ui
 import game.text_cache
 import game.levels
