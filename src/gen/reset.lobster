@@ -292,7 +292,6 @@ def reset_world():
     wonder_ids = []::int
     wonder_since = []::int
     wonder_owners = []::int
-    mode_hold = -1
     solid_px = []::int
     solid_py = []::int
     r_splash_friend_pct = 100

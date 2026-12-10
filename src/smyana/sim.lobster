@@ -47,7 +47,6 @@ import lib.world
 import lib.scenario
 import gen.mods
 import gen.setup
-import gen.modes
 import gen.start
 import lua.lua
 import lua.api
