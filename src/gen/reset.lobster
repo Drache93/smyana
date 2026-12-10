@@ -324,6 +324,10 @@ def reset_world():
     jb_n = []::int
     jb_phase = []::int
     jb_want = []::int
+    road = []::int
+    rd_pct = []::int
+    rd_cost = []::int
+    rd_middle = []::int
     wonder_hold = 0
     wonder_ids = []::int
     wonder_since = []::int
@@ -537,10 +541,10 @@ def reset_world():
     bt_line = []::int
     bt_name = []::string
     map_version = 0
-    rd_pct = []::int
-    rd_cost = []::int
-    rd_middle = []::int
-    road = []::int
+    area_speed = []::int
+    area_cost = []::int
+    area_centre = []::int
+    nav_area = []::int
     step_s = []::int
     step_d = []::int
     next_id = 0
