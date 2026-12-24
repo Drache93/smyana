@@ -1845,12 +1845,18 @@ on and the word "Resting", fading in and out with it, so a click that gets a man
 The band is still twenty, so the three new names take the place of the last three placeholders (D-024): Marin, Spas
 and Boris become Veselin, Lyuben and Blagoy in `data/men.json`. On `next`.
 
-## D-240: the browser build draws once for each frame the screen shows (2026-12-24)
+## D-240: the browser build draws once for each frame the screen shows, and asks the browser less (2026-12-24)
 
 **Decided by:** Claude, on a report Dominic passed on: slow in Firefox on Windows 11, and the camera moved oddly (#143).
 
-Lobster handed each frame back to the browser with `emscripten_sleep(0)`, a timer, so frames came at their own pace:
-some drawn and never shown, the rest shown unevenly, which reads as a juddering view and costs a slow GPU work for
-nothing. The Lobster fork now waits for the browser's next paint (`requestAnimationFrame`) instead. A guess at the
-cause until someone plays it in Firefox on Windows; the build flags (`-sASYNCIFY`, `-sFULL_ES3`) and the canvas size
-are the next things to look at.
+Two changes, both a guess at the cause until someone plays it in Firefox on Windows:
+
+1. Lobster handed each frame back to the browser with `emscripten_sleep(0)`, a timer, so frames came at their own
+   pace: some drawn and never shown, the rest shown unevenly, which reads as a juddering view and costs a slow GPU work
+   for nothing. The Lobster fork now waits for the browser's next paint (`requestAnimationFrame`).
+2. The build no longer uses `-sFULL_ES3`. Lobster draws everything from buffers, and that flag's stand-in for drawing
+   from memory asked the browser for the bound index buffer at every vertex array bound: about 870 questions a frame
+   in the game's menu, measured in Chromium. Without it there are none and the picture is the same.
+
+Still to look at if it's slow: the game makes about 800 small buffer uploads and 1000 draws a frame, which a browser
+pays for more than a Mac does.
