@@ -2747,15 +2747,17 @@ def patch_under(mm:float2) -> int:
 
 // The music turns with the threats (docs/threats.md): wary, then the hunting threat's own loop; when it is over, the
 // end stroke and quiet, or the lament if a man fell in it (#64).
-// Every living man here stands in a camp whose fire has caught (and there is one).
+// Every man at a camp sits still by a fire that has caught, and there is one. Men away from every camp don't count
+// (#144).
 def all_by_the_fire() -> bool:
     var n = 0
     for(men) m:
         let i = index_of(m.uid)
         if m.alive and i >= 0:
             let k = camp_of(i)
-            if k < 0 or u_moving[i] == 1 or not fire_burning(sv_camps[k]): return false
-            n++
+            if k >= 0:
+                if u_moving[i] == 1 or not fire_burning(sv_camps[k]): return false
+                n++
     return n > 0
 
 var danger_was = ""
@@ -4114,7 +4116,7 @@ def guide_tick():
         tip_once("tip camp", "Choose the men and click the fire under them to make camp. They eat and sleep by it.")
     if (exists(sv_camps) cp: fire_burning(cp)):
         one_says("camp first", say_cfg("camp_first"), 1)
-        tip_once("tip night", "The night passes quickly once every man sleeps. A fire can be seen from far off.")
+        tip_once("tip night", "Once the men at the fire sleep the night passes quickly, and those sent off from it go on. A fire is seen from far off.")
     way_tick()
     // the season turned: one of them says so (the sixth first-time play took the autumn trees for the new place's look)
     if season_said == "": season_said = season_now()
@@ -4647,6 +4649,37 @@ def draw_packs():
     gl.set_font_size(int(ws.y / 44.0))
     shaded_text("Right click an old tree to hide the packs at its foot.", float2 { at.x, at.y + (bh + 11.0) * k }, 0.8)
 
+// How much faster the world runs while the band rests (1.0 when it doesn't): once the men at the camps are all asleep
+// at night (D-150), or from six in the evening once they all sit at a fire that has caught (D-213). Not with danger
+// about, so a man still out exploring never meets it at four times the pace. This is the one thing "resting" means,
+// and the corner shows it (draw_resting), so the player can see whether the night is passing or held up (Dominic,
+// 2026-12-24: "its not a clear boolean", #144).
+def rest_speed() -> float:
+    if phase != "play" or script != "" or danger_was != "": return 1.0
+    let nt = gobj(route, "night")
+    if is_night() and all_asleep(): return float(gint(nt, "asleep_speed", 100)) / 100.0
+    if hour_now() >= 18.0 and all_by_the_fire(): return float(gint(nt, "evening_speed", 100)) / 100.0
+    return 1.0
+
+// Whether the band rests, said in the top left corner while it does: two faint marks running on, the way a player
+// knows the fast-on of a tape or a film, and the word. It comes and goes with rest_speed(), so a click that gets a man
+// at the fire up, or a danger, is seen to stop it (Dominic, 2026-12-24: "its not a clear boolean", #144).
+var rest_shown = 0.0
+def draw_resting(dt:float, ws:float2):
+    rest_shown = clamp(rest_shown + (if rest_speed() > 1.0 and not paused: dt else: -dt) * 2.0, 0.0, 1.0)
+    if rest_shown <= 0.0: return
+    let h = ws.y * 0.03
+    let at = float2 { ws.y * (if touch: 0.085 else: 0.035), ws.y * 0.037 }
+    for([ 1.0, 0.0 ]) shade:
+        gl.color(if shade > 0.0: float4 { 0.0, 0.0, 0.0, 0.5 * rest_shown } else: float4 { 0.97, 0.93, 0.82, 0.6 * rest_shown }):
+            for(2) n:
+                let p = at + float2 { shade + h * 0.55 * float(n), shade }
+                gl.line(p, p + float2 { h * 0.45, h * 0.5 }, max(1.5, h * 0.09))
+                gl.line(p + float2 { h * 0.45, h * 0.5 }, p + float2 { 0.0, h }, max(1.5, h * 0.09))
+    gl.set_font_size(int(ws.y / 40.0))
+    shaded_text("Resting", float2 { at.x + h * 1.7, at.y + h * 0.5 - ws.y / 110.0 }, 0.75 * rest_shown)
+    gl.set_shader("color")
+
 def draw_guide(dt:float):
     if phase != "play" or script != "" or shot != "" or filming: return
     let ws = float(gl.window_size())
@@ -4656,6 +4689,7 @@ def draw_guide(dt:float):
         // (the pause, for a finger: two faint bars in the corner)
         for(2) n:
             gl.color(float4 { 0.97, 0.93, 0.82, 0.45 }): gl.translate(float2 { ws.y * (0.035 + 0.018 * float(n)), ws.y * 0.035 }): gl.rect(float2 { ws.y * 0.008, ws.y * 0.035 })
+    draw_resting(dt, ws)
     if paused:
         veil(0.3)
         gl.set_shader("color")
@@ -4911,7 +4945,7 @@ while gl.frame():
         // (and the evening before it, from six, once every man sits at a fire that has caught and nothing threatens:
         // 'evening_speed'. The twelfth first-time play: "Once the fire is lit there is nothing to do ... Five nights
         // is a long time to watch a dark screen")
-        let rush = if phase != "play" or script != "": 1.0 elif is_night() and all_asleep(): float(gint(gobj(route, "night"), "asleep_speed", 100)) / 100.0 elif hour_now() >= 18.0 and danger_was == "" and all_by_the_fire(): float(gint(gobj(route, "night"), "evening_speed", 100)) / 100.0 else: 1.0
+        let rush = rest_speed()
         if not paused: acc = min(acc + dt * fast * rush, 0.5 * fast * rush)
         while acc >= 0.05:
             p_id = copy(u_id)

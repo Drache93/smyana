@@ -1824,3 +1824,33 @@ and A channels. On `next`, for the films; the voting build is unchanged.
 The YouTube films show no wolves shot and no one dying. Fights are with the Ottomans, both sides firing. The filming
 mode's `spare:1` sets Creel's `combat_spare`, so no hit kills a person (animals are unchanged, so hunting is as in the
 game). The camera never follows the men: it holds still or drifts slowly.
+
+## D-238: resting is a clear yes or no, and men away from the fire go on (2026-12-24)
+
+**Decided by:** Dominic ("its not a clear boolean. And if people are away from fire place, should be fine to keep
+exploring while others rest"), made by Claude. Issue #144.
+
+The night ran fast (D-150) only once every man in the place slept, and the evening (D-213) only once every man sat at a
+lit fire, and nothing said whether it was happening. Now only the men at a camp count: once those are asleep, or from
+six in the evening all sit still at a fire that has caught, the world runs faster, and men sent away from the camps go
+on exploring at that pace. It stops while there is danger (also at night, which it didn't before), so a man out
+exploring never meets wolves at four times the pace. While it runs, the top left corner shows two faint marks running
+on and the word "Resting", fading in and out with it, so a click that gets a man at the fire up is seen to stop it.
+`rest_speed()` and `draw_resting()` in `src/smyana.lobster`. On `next`; the voting build is unchanged.
+
+## D-239: three of the men's names (2026-12-24)
+
+**Decided by:** Dominic (issue #142: "Add please "Веселин", "Любен" and "Благой" !!!"), made by Claude.
+
+The band is still twenty, so the three new names take the place of the last three placeholders (D-024): Marin, Spas
+and Boris become Veselin, Lyuben and Blagoy in `data/men.json`. On `next`.
+
+## D-240: the browser build draws once for each frame the screen shows (2026-12-24)
+
+**Decided by:** Claude, on a report Dominic passed on: slow in Firefox on Windows 11, and the camera moved oddly (#143).
+
+Lobster handed each frame back to the browser with `emscripten_sleep(0)`, a timer, so frames came at their own pace:
+some drawn and never shown, the rest shown unevenly, which reads as a juddering view and costs a slow GPU work for
+nothing. The Lobster fork now waits for the browser's next paint (`requestAnimationFrame`) instead. A guess at the
+cause until someone plays it in Firefox on Windows; the build flags (`-sASYNCIFY`, `-sFULL_ES3`) and the canvas size
+are the next things to look at.
