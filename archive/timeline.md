@@ -308,3 +308,4 @@ One line per moment worth remembering. Newest at the bottom.
 - 2026-12-01: Dominic, in the browser: the zoom stuck far out. A trackpad's small scrolls each counted as a step out; the page now passes the game whole steps (D-233).
 - 2026-12-01: Dominic: every order pulled the view back to the whole band. It goes with the men given the order now (D-234).
 - 2026-12-02: Dominic, watching the first YouTube Shorts: the river ran sideways, then uphill. The ripples follow the river down the screen now (D-236). The films show no killing and no following camera (D-237).
+- 2026-12-24: Dominic: Firefox on Windows is slow and the camera odd; the fire's rest is confusing; new names in #142. On `next`: the corner says "Resting" and men away from the fire go on (D-238), Veselin, Lyuben and Blagoy (D-239), the browser build paced to the screen (D-240).

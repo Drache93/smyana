@@ -199,12 +199,14 @@ def is_night() -> bool:
     let h = if hour_force >= 0.0: int(hour_force) else: (gint(route, "start_hour", 7) + clock_uh / 1000000) % 24
     return if falls > ends: h >= falls or h < ends else: h >= falls and h < ends
 
-// Every living man here is asleep (and there is one): the night has nothing in it to watch, and the game runs it
-// faster (D-150; the game's main loop).
+// The men at the camps are all asleep, and there is one: the night has nothing in it to watch, and the game runs it
+// faster (D-150; the game's main loop). A man away from every camp doesn't hold it up: he can go on exploring while
+// the others sleep (Dominic, 2026-12-24, #144).
 def all_asleep() -> bool:
     var n = 0
     for(men) m:
-        if m.alive and index_of(m.uid) >= 0:
+        let i = index_of(m.uid)
+        if m.alive and i >= 0 and camp_of(i) >= 0:
             if not is_asleep(m.uid): return false
             n++
     return n > 0
